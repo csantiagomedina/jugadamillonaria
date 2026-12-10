@@ -13,6 +13,7 @@ combinaciones valen 1 en 3,838,380). Lo que sí aporta valor medible:
   * Evitar combinaciones "populares" (fechas, patrones) -> si se gana, se reparte menos.
 """
 import itertools, json, random, re, sys
+from datetime import datetime
 from collections import Counter
 from math import comb
 
@@ -23,9 +24,19 @@ def leer_sorteos(md):
     sec = md.split("## Sorteos", 1)[1].split("\n## ", 1)[0]
     sorteos = []
     for linea in sec.splitlines():
-        m = re.match(r"\|\s*(\d{2}/\d{2}/\d{4})\s*\|[^|]*\|\s*([\d-]+)\s*\|", linea)
+        m = re.match(r"\|\s*(\d{2}/\d{2}/\d{4})\s*\|[^|]*\|\s*([\d-]+)\s*\|\s*(\d*)\s*\|", linea)
         if not m:
             continue
+        try:
+            fecha = datetime.strptime(m.group(1), "%d/%m/%Y")
+        except ValueError:
+            sys.exit(f"ERROR: fecha imposible {m.group(1)}")
+        if fecha.weekday() not in (2, 5):  # el Loto se sortea miércoles y sábado
+            sys.exit(f"ERROR: {m.group(1)} no es miércoles ni sábado (¿fecha desfasada de yelu.do?)")
+        if m.group(3) and not 1 <= int(m.group(3)) <= 12:
+            sys.exit(f"ERROR: bola Más fuera de rango (1-12) en {m.group(1)}: {m.group(3)}")
+        if not re.fullmatch(r"\d{1,2}(-\d{1,2}){5}", m.group(2)):
+            sys.exit(f"ERROR: formato de números inválido en {m.group(1)}: {m.group(2)}")
         nums = [int(x) for x in m.group(2).split("-")]
         # Validación dura: 6 distintos, 1..40, no es una Quiniela (3 números)
         if len(nums) != 6 or len(set(nums)) != 6 or not all(1 <= n <= 40 for n in nums):
@@ -36,6 +47,9 @@ def leer_sorteos(md):
         sys.exit("ERROR: fechas duplicadas en la tabla de sorteos")
     if len(sorteos) < 5:
         sys.exit("ERROR: hacen falta al menos 5 sorteos")
+    fechas_dt = [datetime.strptime(f, "%d/%m/%Y") for f in fechas]
+    if any(a <= b for a, b in zip(fechas_dt, fechas_dt[1:])):
+        sys.exit("ERROR: los sorteos deben ir del más reciente al más antiguo")
     return sorteos
 
 
@@ -81,8 +95,17 @@ def generar(rng, cond):
 def main():
     if len(sys.argv) < 2:
         sys.exit(__doc__)
-    md = open(sys.argv[1], encoding="utf-8").read()
-    seed = int(sys.argv[sys.argv.index("--seed") + 1]) if "--seed" in sys.argv else random.SystemRandom().randrange(10**9)
+    try:
+        md = open(sys.argv[1], encoding="utf-8").read()
+    except OSError as e:
+        sys.exit(f"ERROR: no se pudo leer {sys.argv[1]}: {e}")
+    for seccion in ("## Sorteos", "## Jugadas entregadas"):
+        if seccion not in md:
+            sys.exit(f"ERROR: falta la sección '{seccion}' en el histórico")
+    try:
+        seed = int(sys.argv[sys.argv.index("--seed") + 1]) if "--seed" in sys.argv else random.SystemRandom().randrange(10**9)
+    except (IndexError, ValueError):
+        sys.exit("ERROR: --seed necesita un número entero")
     rng = random.Random(seed)
 
     sorteos = leer_sorteos(md)
