@@ -6,6 +6,7 @@ Este archivo lo actualiza la tarea programada "Loto Leidsa: validar sorteo + nue
 
 | Fecha | Día | Loto (6 números) | Más | Súper Más | Fuentes |
 |---|---|---|---|---|---|
+| 09/12/2026 | Mié | 11-21-29-35-36-39 | 09 | 01 | revistamercado.do, atardecer.com.do |
 | 05/12/2026 | Sáb | 05-09-18-21-24-31 | 06 | 13 | atardecer.com.do, hoy.com.do (parcial: 5 de 6 números) |
 | 02/12/2026 | Mié | 02-11-19-22-29-40 | 04 | 03 | revistamercado.do, atardecer.com.do |
 | 28/11/2026 | Sáb | 13-15-21-22-27-28 | 03 | 15 | revistamercado.do (única fuente disponible al validar) |
@@ -21,6 +22,8 @@ Este archivo lo actualiza la tarea programada "Loto Leidsa: validar sorteo + nue
 
 | Sorteo | Jugada | Números | Más | Aciertos | Más acertada | Premio |
 |---|---|---|---|---|---|---|
+| 09/12/2026 | 1 Consecutivos | 10-13-17-25-31-32 | 05 | 0 | No | No |
+| 09/12/2026 | 2 Expansión | 03-12-16-23-28-39 | 02 | 1 (39) | No | No |
 | 05/12/2026 | 1 Consecutivos | 08-11-12-21-26-37 | 12 | 1 (21) | No | No |
 | 05/12/2026 | 2 Expansión | 01-12-19-27-34-38 | 05 | 0 | No | No |
 | 02/12/2026 | 1 Consecutivos | 07-19-20-26-29-36 | 03 | 2 (19, 29) | No | No |
@@ -36,8 +39,8 @@ Este archivo lo actualiza la tarea programada "Loto Leidsa: validar sorteo + nue
 
 | Sorteo | Jugada | Números | Más |
 |---|---|---|---|
-| 09/12/2026 | 1 Consecutivos | 10-13-17-25-31-32 | 05 |
-| 09/12/2026 | 2 Expansión | 03-12-16-23-28-39 | 02 |
+| 12/12/2026 | 1 Consecutivos | 03-04-16-27-33-35 | 03 |
+| 12/12/2026 | 2 Expansión | 02-13-20-23-28-34 | 02 |
 
 ## Notas
 
@@ -47,3 +50,5 @@ Este archivo lo actualiza la tarea programada "Loto Leidsa: validar sorteo + nue
 - 28/11/2026: resultado confirmado solo en revistamercado.do (atardecer.com.do no apareció en la búsqueda al validar).
 - 02/12/2026: atardecer.com.do lista "04 / 03" sin etiquetar; se asignó Más 04 y Súper Más 03 según revistamercado.do.
 - 05/12/2026: resultado completo en atardecer.com.do (Más 06, Súper Más 13); hoy.com.do confirma 05, 09, 18, 21, 24 (el 31 y el Súper Más no aparecieron en su texto). revistamercado.do aún no lo tenía publicado al validar.
+- 09/12/2026: resultado confirmado en revistamercado.do y atardecer.com.do (coinciden: Más 09, Súper Más 01).
+- 12/12/2026: semilla 969949845
