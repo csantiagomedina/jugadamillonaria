@@ -1,6 +1,6 @@
 // Service worker de La Jugada Millonaria: abre sin conexión y permite instalarla como app.
 // Cambia VERSION cuando cambie index.html para que los teléfonos tomen la versión nueva.
-const VERSION = 'ljm-v6';
+const VERSION = 'ljm-v7';
 const BASE = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {
@@ -56,4 +56,81 @@ self.addEventListener('fetch', e => {
       return enCache || red;
     })
   );
+});
+
+// ---------- Avisos de resultado ----------
+// Cuando sale un sorteo nuevo en datos.json y tenías jugadas para esa fecha,
+// muestra una notificación con el resultado, tus aciertos y si hubo premio.
+// Se revisa al abrir la app y, con la app instalada en Android, en segundo plano
+// (Periodic Background Sync: Chrome decide cuándo, normalmente varias veces al día).
+const AVISOS = 'ljm-avisos'; // caché aparte: no se borra al cambiar VERSION
+const p2 = n => String(n).padStart(2, '0');
+const seis = n => Array.isArray(n) && n.length === 6 && n.every(x => Number.isInteger(x) && x >= 1 && x <= 40) && new Set(n).size === 6;
+const DIA = { 'Mié': 'miércoles', 'Sáb': 'sábado' };
+
+async function leerMarca() {
+  const r = await (await caches.open(AVISOS)).match('ultimo');
+  return r ? r.text() : '';
+}
+async function guardarMarca(f) {
+  await (await caches.open(AVISOS)).put('ultimo', new Response(f));
+}
+
+function armarAviso(d) {
+  const s = (d && Array.isArray(d.sorteos)) ? d.sorteos[0] : null;
+  if (!s || typeof s.f !== 'string' || !/^\d{2}\/\d{2}\/\d{4}$/.test(s.f) || !seis(s.n)) return null;
+  const js = (Array.isArray(d.jugadas) ? d.jugadas : []).filter(j => j && j.f === s.f && seis(j.n));
+  if (!js.length) return null;
+  const mas = Number.isInteger(s.m) ? s.m : null;
+  let mejor = 0;
+  const lineas = js.map((j, i) => {
+    const h = j.n.filter(x => s.n.includes(x));
+    const mh = mas && j.m === mas;
+    mejor = Math.max(mejor, h.length);
+    return `Jugada ${i + 1}: ${h.length} acierto${h.length === 1 ? '' : 's'}` +
+      (h.length ? ` (${h.map(p2).join(', ')})` : '') + (mh ? ' + Más' : '') +
+      (h.length >= 3 ? ' · ¡PREMIO!' : '');
+  });
+  const gano = mejor >= 3;
+  const fecha = `${DIA[s.d] || ''} ${s.f.slice(0, 5)}`.trim();
+  return {
+    f: s.f,
+    titulo: gano ? `🎉 ¡Ganaste! Loto del ${fecha}` : `Loto del ${fecha}: ${mejor ? 'acertaste ' + mejor + ', sin premio' : 'sin aciertos'}`,
+    cuerpo: `Salió ${s.n.map(p2).join('-')}${mas ? ' · Más ' + p2(mas) : ''}\n` + lineas.join('\n') +
+      (gano ? '\nSegún las guías el Loto paga desde 3 aciertos; confírmalo en leidsa.com.' : '')
+  };
+}
+
+async function revisar(forzar) {
+  if (self.Notification && Notification.permission !== 'granted') return 'sin permiso';
+  const r = await fetch('datos.json?v=' + Date.now(), { cache: 'no-store' });
+  if (!r.ok) return 'sin datos';
+  const a = armarAviso(await r.json());
+  if (!a) return 'nada';
+  if (!forzar && (await leerMarca()) === a.f) return 'ya avisado';
+  await self.registration.showNotification(a.titulo, {
+    body: a.cuerpo, icon: 'icon-192.png', badge: 'icon-192.png', tag: 'resultado-' + a.f,
+    renotify: true, data: { url: './' }
+  });
+  await guardarMarca(a.f);
+  return 'avisado';
+}
+
+self.addEventListener('periodicsync', e => {
+  if (e.tag === 'revisar-sorteo') e.waitUntil(revisar(false).catch(() => {}));
+});
+
+self.addEventListener('message', e => {
+  const t = e.data && e.data.tipo;
+  if (t === 'revisar' || t === 'probar') {
+    e.waitUntil(revisar(t === 'probar').then(x => e.source && e.source.postMessage({ tipo: 'aviso', estado: x })).catch(() => {}));
+  }
+});
+
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(cs => {
+    for (const c of cs) if ('focus' in c) return c.focus();
+    return self.clients.openWindow('./');
+  }));
 });

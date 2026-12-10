@@ -116,6 +116,9 @@ h2{font:400 21px/1.15 Bungee,Rubik,sans-serif;margin:6px 0 12px;color:var(--onwa
 .chk{display:flex;flex-wrap:wrap;gap:5px;margin-top:4px}
 .chk span{font:400 11.5px 'Space Mono',monospace;padding:2px 7px;border:1px solid #11914A66;color:var(--ok);border-radius:4px}
 .note{font-size:13.5px;color:var(--onwall2);line-height:1.55}
+.avisos{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#0003;border-radius:10px;padding:10px 12px;margin-bottom:14px;font-size:13.5px;line-height:1.4}
+.avisos span{flex:1 1 180px}
+.avisos button{border:0;border-radius:18px;background:var(--sign);color:#1A1A1A;font:700 13.5px Rubik,sans-serif;padding:8px 14px;cursor:pointer;min-height:36px}
 .warn{background:#0003;border-radius:8px;padding:8px 12px;font-size:13.5px;margin-bottom:12px}
 /* Android: sin agrandado automático de texto y nada que se corte en pantallas estrechas */
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
@@ -260,7 +263,7 @@ function hoy(){
   ${P.f?`<div class="hora">Sorteo ${esc(DIAS[P.d]||P.d)} ${esc(P.f.slice(0,5))} <b>8:55 PM</b></div>`:''}</div></div>
   <h2>Tus jugadas</h2>`+(P.jugadas.length?P.jugadas.map((p,i)=>ticket(p.t,i,p.n,p.m)).join(''):`<p class="note">Las jugadas del próximo sorteo aún no están listas.</p>`)+
   `<p class="note">La balota roja es la Loto Más (1–12). Las dos jugadas no comparten números: así la probabilidad de que alguna saque 3+ aciertos es 6.7%, el máximo con 2 jugadas.</p>`;
-  const r=`<h2>${live?'¡Salió el sorteo!':'Último sorteo'}</h2>${resultado()}`;
+  const r=`<h2>${live?'¡Salió el sorteo!':'Último sorteo'}</h2>${resultado()}${avisosV()}`;
   return `<div class="cols"><div>${top}</div><div>${r}</div></div>`;
 }
 function res(){
@@ -331,6 +334,8 @@ function show(v){
   if(!S){$('view').innerHTML=`<div class="drum">${drum()}<div><div class="cd">Cargando…</div><div class="cdl">${esc(aviso||'Buscando los últimos sorteos')}</div></div></div>`;tombola();return}
   $('view').innerHTML=(aviso?`<div class="warn">${esc(aviso)}</div>`:'')+V[v]();
   const g=$('go');if(g)g.onclick=generar;
+  const av=$('activarAv');if(av)av.onclick=activarAvisos;
+  const pv=$('probarAv');if(pv)pv.onclick=()=>pedirAviso('probar');
   if(v==='hoy')tombola();
 }
 setInterval(()=>{if(S&&cur==='hoy'&&$('cd')){const[c,l]=cdText();$('cd').textContent=c;$('cdl').textContent=l}},30000);
@@ -377,7 +382,38 @@ let ultimaCarga=Date.now();
 document.addEventListener('visibilitychange',()=>{if(document.hidden)return;
   if(Date.now()-ultimaCarga>36e5){ultimaCarga=Date.now();cargar()}else if(S&&cur==='hoy'&&$('cd')){const[c,l]=cdText();$('cd').textContent=c;$('cdl').textContent=l}});
 // Modo sin conexión e instalación como app
-if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+const PUEDE_AVISAR='serviceWorker' in navigator&&'Notification' in window&&isSecureContext;
+let estadoAviso='';
+function avisosV(){
+  if(!PUEDE_AVISAR)return'';
+  const p=Notification.permission;
+  if(p==='denied')return`<div class="avisos"><span>Los avisos están bloqueados. Actívalos en Chrome: candado de la barra → Permisos → Notificaciones.</span></div>`;
+  if(p==='granted')return`<div class="avisos"><span>🔔 Avisos activados: te llega una notificación con tus aciertos cuando se valida cada sorteo.${estadoAviso?' '+esc(estadoAviso):''}</span><button id="probarAv">Probar</button></div>`;
+  return`<div class="avisos"><span>🔔 Recibe una notificación con tus aciertos y si ganaste cada vez que se valida un sorteo.</span><button id="activarAv">Activar avisos</button></div>`;
+}
+async function swListo(){return navigator.serviceWorker.ready}
+async function programarRevision(){
+  try{const reg=await swListo();
+    if('periodicSync' in reg){const st=await navigator.permissions.query({name:'periodic-background-sync'}).catch(()=>({state:'denied'}));
+      if(st.state==='granted')await reg.periodicSync.register('revisar-sorteo',{minInterval:6*36e5})}}catch(e){}
+}
+async function pedirAviso(tipo){try{const reg=await swListo();(reg.active||navigator.serviceWorker.controller)?.postMessage({tipo})}catch(e){}}
+async function activarAvisos(){
+  const p=await Notification.requestPermission();
+  if(p==='granted'){await programarRevision();await pedirAviso('probar')}
+  show(cur);
+}
+if(PUEDE_AVISAR){
+  addEventListener('load',()=>navigator.serviceWorker.register('sw.js').then(()=>{
+    if(Notification.permission==='granted'){programarRevision();pedirAviso('revisar')}
+  }).catch(()=>{}));
+  navigator.serviceWorker.addEventListener('message',e=>{
+    const x=e.data&&e.data.tipo==='aviso'&&e.data.estado;
+    if(!x)return;
+    estadoAviso={avisado:'Último aviso enviado.','ya avisado':'Ya te avisé del último sorteo.',nada:'Aún no hay sorteo con tus jugadas.'}[x]||'';
+    if(cur==='hoy')show(cur);
+  });
+}else if('serviceWorker' in navigator&&isSecureContext)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 }
 </script>
 
