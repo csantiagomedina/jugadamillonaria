@@ -106,6 +106,24 @@ h2{font:400 21px/1.15 Bungee,Rubik,sans-serif;margin:6px 0 12px;color:var(--onwa
 .chk span{font:400 11.5px 'Space Mono',monospace;padding:2px 7px;border:1px solid #11914A66;color:var(--ok);border-radius:4px}
 .note{font-size:13.5px;color:var(--onwall2);line-height:1.55}
 .warn{background:#0003;border-radius:8px;padding:8px 12px;font-size:13.5px;margin-bottom:12px}
+/* escritorio: menú lateral fijo y contenido en columnas */
+.cols>div{min-width:0}
+@media(min-width:900px){
+ .app{max-width:1280px;grid-template-columns:230px minmax(0,1fr);grid-template-rows:auto 1fr}
+ header{grid-column:1/-1;padding:18px 28px 14px;display:flex;align-items:baseline;gap:18px;flex-wrap:wrap}
+ header h1{font-size:34px}
+ header p{font-size:14px;margin:0}
+ nav{position:static;grid-column:1;grid-row:2;align-self:start;grid-template-columns:1fr;gap:4px;margin:20px 0 20px 20px;padding:8px;border-radius:20px;background:var(--sign);-webkit-backdrop-filter:none;backdrop-filter:none}
+ nav button{grid-auto-flow:column;justify-content:start;align-items:center;gap:10px;padding:6px 8px;min-height:50px;font-size:15px;border-radius:14px}
+ nav button:hover{background:#0000000f}
+ main{grid-column:2;grid-row:2;padding:20px 28px 40px}
+ .cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;align-items:start}
+ .tks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px;align-items:start}
+ .board{max-width:760px}
+ .btn{max-width:420px}
+ .drum{grid-template-columns:150px 1fr}.drum svg{width:150px;height:150px}
+}
+@media(min-width:1200px){.ball{width:46px;height:46px;font-size:16px}}
 </style>
 </head>
 <body>
@@ -207,7 +225,8 @@ function hoy(){
   <div class="hora">Sorteo ${esc(DIAS[P.d]||P.d)} ${esc(P.f.slice(0,5))} <b>8:55 PM</b></div></div></div>
   <h2>Tus jugadas</h2>`+P.jugadas.map((p,i)=>ticket(p.t,i,p.n,p.m)).join('')+
   `<p class="note">La balota roja es la Loto Más (1–12). Las dos jugadas no comparten números: así la probabilidad de que alguna saque 3+ aciertos es 6.7%, el máximo con 2 jugadas.</p>`;
-  return live?`<h2>¡Salió el sorteo!</h2>${resultado()}${top}`:`${top}<h2>Último sorteo</h2>${resultado()}`;
+  const r=`<h2>${live?'¡Salió el sorteo!':'Último sorteo'}</h2>${resultado()}`;
+  return `<div class="cols">${live?`<div>${r}</div><div>${top}</div>`:`<div>${top}</div><div>${r}</div>`}</div>`;
 }
 function res(){
   return `<h2>La pizarra</h2><p class="lead">Últimos sorteos, el más reciente arriba.</p><div class="board">`+S.sorteos.map(d=>`
@@ -224,9 +243,9 @@ function rec(){
   <div class="row"><span>Tu promedio por jugada</span><span>${avg.toFixed(2)}</span></div><div class="meter"><i style="width:${Math.min(100,avg/1.2*100)}%"></i></div>
   <div class="row"><span>Promedio por puro azar</span><span>0.90</span></div><div class="meter"><i style="width:75%;background:#1A1A1A88"></i></div>
   <div class="row"><span>Jugadas con algún acierto</span><span>${any} de ${rows.length}</span></div>
-  <div class="row"><span>Con 3+ aciertos (premio)</span><span>${pr} · esperado ${(rows.length/29.9).toFixed(2)}</span></div></div>`+
+  <div class="row"><span>Con 3+ aciertos (premio)</span><span>${pr} · esperado ${(rows.length/29.9).toFixed(2)}</span></div></div><div class="tks">`+
   rows.map(r=>`<div class="tk" style="padding:16px 14px"><div class="th"><span>${esc(r.f.slice(0,5))} · ${esc(r.t)}</span><span class="tag ${r.h.length?'y':''}">${r.h.length} acierto${r.h.length===1?'':'s'}</span></div><hr class="dash" style="margin:8px 0">
-  <div class="balls">${r.n.map(n=>r.h.includes(n)?ball(n,'s hit'):ball(n,'s off')).join('')}</div></div>`).join('');
+  <div class="balls">${r.n.map(n=>r.h.includes(n)?ball(n,'s hit'):ball(n,'s off')).join('')}</div></div>`).join('')+`</div>`;
 }
 // Generador: mismos filtros que generador_loto.py
 const rnd=k=>{const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%k};
@@ -260,8 +279,8 @@ function generar(){
 function genV(){
   const checks=['suma 105–141','pares 2–4','bajos 2–4','máx 2/década','sin escaleras','uno >31','máx 1 repetido','nunca salió'];
   return `<h2>Gira la tómbola</h2><button class="btn" id="go">Generar 2 jugadas</button>`+
-  (gen==='err'?`<div class="tk">No se encontró combinación. Vuelve a intentar.</div>`:gen?gen.map((g,i)=>ticket(i?'Expansión':'Consecutivos',i,g[0],g[1],
-   `<div class="chk">${checks.map(c=>`<span>✓ ${c}</span>`).join('')}</div>`)).join('')+
+  (gen==='err'?`<div class="tk">No se encontró combinación. Vuelve a intentar.</div>`:gen?`<div class="tks">`+gen.map((g,i)=>ticket(i?'Expansión':'Consecutivos',i,g[0],g[1],
+   `<div class="chk">${checks.map(c=>`<span>✓ ${c}</span>`).join('')}</div>`)).join('')+`</div>`+
   `<p class="note">Sin números en común entre las dos. Estas no se guardan: las oficiales están en la pestaña Jugadas.</p>`:
   `<p class="note">Usa los mismos filtros que la tarea automática, con los 5 sorteos más recientes (último: ${esc(S.sorteos[0].f)}). Terminaciones menos vistas: ${ctx().cold.join(', ')}.</p>`)+
   `<p class="note">Todas las combinaciones tienen la misma probabilidad: 1 en 3,838,380 para los 6. Los filtros no la aumentan. Juega con responsabilidad.</p>`;
