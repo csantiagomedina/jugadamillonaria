@@ -1,0 +1,36 @@
+# La Jugada Millonaria — Loto Leidsa
+
+App móvil con el histórico del Loto Leidsa (6/40), las jugadas del próximo sorteo, el resultado con tus aciertos, tu récord y un generador de jugadas con filtros.
+
+## Archivos
+
+| Archivo | Qué es |
+|---|---|
+| `index.html` | La app (se instala en Android desde Chrome: menú ⋮ → "Añadir a la pantalla de inicio") |
+| `datos.json` | Sorteos, jugadas validadas y jugadas del próximo sorteo. La app lo lee al abrir. |
+| `generador_loto.py` | Generador oficial: `python3 generador_loto.py historico_loto.md` |
+| `historico_loto.md` | Base de datos en texto (la misma del proyecto en Claude) |
+| `manifest.webmanifest`, `icon-*.png` | Para instalarla como app |
+
+## Publicarla en línea (GitHub Pages)
+
+1. Sube estos archivos a la raíz del repositorio.
+2. En el repositorio: **Settings → Pages → Branch: `main` / `(root)` → Save**.
+3. En un minuto queda en `https://<tu-usuario>.github.io/jugada-millonaria/`.
+
+## Formato de `datos.json`
+
+```json
+{
+  "actualizado": "DD/MM/AAAA",
+  "sorteos": [{"f": "05/12/2026", "d": "Sáb", "n": [5, 9, 18, 21, 24, 31], "m": 6, "s": 13, "nro": 2118}],
+  "proximo": {"f": "09/12/2026", "d": "Mié", "jugadas": [{"t": "Consecutivos", "n": [10, 13, 17, 25, 31, 32], "m": 5}]},
+  "jugadas": [{"f": "05/12/2026", "t": "Consecutivos", "n": [8, 11, 12, 21, 26, 37], "m": 12}]
+}
+```
+
+`sorteos` y `jugadas` van del más reciente al más antiguo. `m` = Loto Más, `s` = Súper Más, `nro` = número de sorteo en leidsa.com (opcionales).
+
+---
+
+Todas las combinaciones tienen la misma probabilidad: 1 en 3,838,380 para acertar los 6. Los filtros no la aumentan. Juega con responsabilidad.

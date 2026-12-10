@@ -1,0 +1,49 @@
+# Histórico Loto Leidsa — base de datos de La Jugada Millonaria
+
+Este archivo lo actualiza la tarea programada "Loto Leidsa: validar sorteo + nuevas jugadas" después de cada sorteo. Formato fijo: no cambiar los encabezados de las tablas.
+
+## Sorteos (más reciente arriba)
+
+| Fecha | Día | Loto (6 números) | Más | Súper Más | Fuentes |
+|---|---|---|---|---|---|
+| 05/12/2026 | Sáb | 05-09-18-21-24-31 | 06 | 13 | atardecer.com.do, hoy.com.do (parcial: 5 de 6 números) |
+| 02/12/2026 | Mié | 02-11-19-22-29-40 | 04 | 03 | revistamercado.do, atardecer.com.do |
+| 28/11/2026 | Sáb | 13-15-21-22-27-28 | 03 | 15 | revistamercado.do (única fuente disponible al validar) |
+| 25/11/2026 | Mié | 03-04-11-23-35-40 | 11 | 15 | revistamercado.do (única fuente disponible al validar) |
+| 21/11/2026 | Sáb | 04-12-24-26-34-35 | 08 | 05 | revistamercado.do, atardecer.com.do |
+| 18/11/2026 | Mié | 01-08-09-10-26-32 | | | revistamercado.do, atardecer.com.do, yelu.do |
+| 14/11/2026 | Sáb | 10-20-24-27-37-39 | | | revistamercado.do, atardecer.com.do, yelu.do |
+| 11/11/2026 | Mié | 03-06-07-19-24-34 | | | revistamercado.do, atardecer.com.do, yelu.do |
+| 07/11/2026 | Sáb | 01-08-15-20-27-35 | | | revistamercado.do, atardecer.com.do, yelu.do |
+| 04/11/2026 | Mié | 10-15-26-28-34-36 | | | revistamercado.do, atardecer.com.do, yelu.do |
+
+## Jugadas entregadas y resultado
+
+| Sorteo | Jugada | Números | Más | Aciertos | Más acertada | Premio |
+|---|---|---|---|---|---|---|
+| 05/12/2026 | 1 Consecutivos | 08-11-12-21-26-37 | 12 | 1 (21) | No | No |
+| 05/12/2026 | 2 Expansión | 01-12-19-27-34-38 | 05 | 0 | No | No |
+| 02/12/2026 | 1 Consecutivos | 07-19-20-26-29-36 | 03 | 2 (19, 29) | No | No |
+| 02/12/2026 | 2 Expansión | 05-16-18-23-29-34 | 06 | 1 (29) | No | No |
+| 28/11/2026 | 1 Consecutivos | 08-09-16-27-31-39 | 11 | 1 (27) | No | No |
+| 28/11/2026 | 2 Expansión | 08-14-19-29-31-35 | 05 | 0 | No | No |
+| 25/11/2026 | 1 Consecutivos | 06-16-17-29-33-38 | 12 | 0 | No | No |
+| 25/11/2026 | 2 Expansión | 02-10-22-24-33-39 | 04 | 0 | No | No |
+| 21/11/2026 | 1 Consecutivos | 03-04-12-23-28-39 | 06 | 2 (04, 12) | No | No |
+| 21/11/2026 | 2 Expansión | 02-08-12-21-29-39 | 03 | 1 (12) | No | No |
+
+## Pendientes de validar
+
+| Sorteo | Jugada | Números | Más |
+|---|---|---|---|
+| 09/12/2026 | 1 Consecutivos | 10-13-17-25-31-32 | 05 |
+| 09/12/2026 | 2 Expansión | 03-12-16-23-28-39 | 02 |
+
+## Notas
+
+- Premios: las guías de terceros (loteriasdominicanas.com.do, leidsa-loto.com, top10comoganar.com) dicen que el Loto paga desde 3 aciertos; el usuario leyó que desde 4. No confirmado en leidsa.com (no se deja leer). Se reportan los aciertos y se indica "premio" con ≥3 aciertos, señalando la duda.
+- Promedio esperado al azar: 0.90 aciertos por jugada.
+- 25/11/2026: resultado confirmado solo en revistamercado.do; enloteria.com y yelu.do aún no lo tenían publicado al validar.
+- 28/11/2026: resultado confirmado solo en revistamercado.do (atardecer.com.do no apareció en la búsqueda al validar).
+- 02/12/2026: atardecer.com.do lista "04 / 03" sin etiquetar; se asignó Más 04 y Súper Más 03 según revistamercado.do.
+- 05/12/2026: resultado completo en atardecer.com.do (Más 06, Súper Más 13); hoy.com.do confirma 05, 09, 18, 21, 24 (el 31 y el Súper Más no aparecieron en su texto). revistamercado.do aún no lo tenía publicado al validar.
