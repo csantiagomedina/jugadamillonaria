@@ -1,6 +1,6 @@
 // Service worker de La Jugada Millonaria: abre sin conexión y permite instalarla como app.
 // Cambia VERSION cuando cambie index.html para que los teléfonos tomen la versión nueva.
-const VERSION = 'ljm-v7';
+const VERSION = 'ljm-v8';
 const BASE = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {
@@ -101,8 +101,14 @@ function armarAviso(d) {
   };
 }
 
+async function activo() {
+  const r = await (await caches.open(AVISOS)).match('activo');
+  return r ? (await r.text()) === '1' : false;
+}
+
 async function revisar(forzar) {
   if (self.Notification && Notification.permission !== 'granted') return 'sin permiso';
+  if (!forzar && !(await activo())) return 'desactivado'; // solo avisa si el usuario tocó "Activar avisos"
   const r = await fetch('datos.json?v=' + Date.now(), { cache: 'no-store' });
   if (!r.ok) return 'sin datos';
   const a = armarAviso(await r.json());

@@ -118,6 +118,7 @@ h2{font:400 21px/1.15 Bungee,Rubik,sans-serif;margin:6px 0 12px;color:var(--onwa
 .note{font-size:13.5px;color:var(--onwall2);line-height:1.55}
 .avisos{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#0003;border-radius:10px;padding:10px 12px;margin-bottom:14px;font-size:13.5px;line-height:1.4}
 .avisos span{flex:1 1 180px}
+.avisos button+button{margin-left:-2px}
 .avisos button{border:0;border-radius:18px;background:var(--sign);color:#1A1A1A;font:700 13.5px Rubik,sans-serif;padding:8px 14px;cursor:pointer;min-height:36px}
 .warn{background:#0003;border-radius:8px;padding:8px 12px;font-size:13.5px;margin-bottom:12px}
 /* Android: sin agrandado automático de texto y nada que se corte en pantallas estrechas */
@@ -336,6 +337,7 @@ function show(v){
   const g=$('go');if(g)g.onclick=generar;
   const av=$('activarAv');if(av)av.onclick=activarAvisos;
   const pv=$('probarAv');if(pv)pv.onclick=()=>pedirAviso('probar');
+  const dv=$('desactAv');if(dv)dv.onclick=desactivarAvisos;
   if(v==='hoy')tombola();
 }
 setInterval(()=>{if(S&&cur==='hoy'&&$('cd')){const[c,l]=cdText();$('cd').textContent=c;$('cdl').textContent=l}},30000);
@@ -384,28 +386,42 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)return;
 // Modo sin conexión e instalación como app
 const PUEDE_AVISAR='serviceWorker' in navigator&&'Notification' in window&&isSecureContext;
 let estadoAviso='';
+// El usuario decide en la app: "Activar avisos" / "Desactivar". El permiso de Chrome solo se pide al activar.
+let avActivo=false;try{avActivo=localStorage.getItem('ljm_avisos')==='1'}catch(e){}
 function avisosV(){
   if(!PUEDE_AVISAR)return'';
   const p=Notification.permission;
-  if(p==='denied')return`<div class="avisos"><span>Los avisos están bloqueados. Actívalos en Chrome: candado de la barra → Permisos → Notificaciones.</span></div>`;
-  if(p==='granted')return`<div class="avisos"><span>🔔 Avisos activados: te llega una notificación con tus aciertos cuando se valida cada sorteo.${estadoAviso?' '+esc(estadoAviso):''}</span><button id="probarAv">Probar</button></div>`;
-  return`<div class="avisos"><span>🔔 Recibe una notificación con tus aciertos y si ganaste cada vez que se valida un sorteo.</span><button id="activarAv">Activar avisos</button></div>`;
+  if(p==='denied')return`<div class="avisos"><span>🔕 Chrome tiene bloqueadas las notificaciones de esta app. Para activarlas: menú ⋮ → Configuración → Notificaciones (o el candado de la barra → Permisos) y permítelas. Luego vuelve y toca Activar.</span><button id="activarAv">Activar avisos</button></div>`;
+  if(avActivo&&p==='granted')return`<div class="avisos"><span>🔔 <b>Avisos activados.</b> Te llega una notificación con tus aciertos y si ganaste cuando se valida cada sorteo.${estadoAviso?' '+esc(estadoAviso):''}</span><button id="probarAv">Probar</button><button id="desactAv" style="background:#0002;color:inherit">Desactivar</button></div>`;
+  return`<div class="avisos"><span>🔕 <b>Avisos desactivados.</b> Actívalos para recibir una notificación con tus aciertos y si ganaste después de cada sorteo.</span><button id="activarAv">Activar avisos</button></div>`;
 }
 async function swListo(){return navigator.serviceWorker.ready}
+async function marcarSW(activo){try{const c=await caches.open('ljm-avisos');await c.put('activo',new Response(activo?'1':'0'))}catch(e){}}
 async function programarRevision(){
   try{const reg=await swListo();
     if('periodicSync' in reg){const st=await navigator.permissions.query({name:'periodic-background-sync'}).catch(()=>({state:'denied'}));
       if(st.state==='granted')await reg.periodicSync.register('revisar-sorteo',{minInterval:6*36e5})}}catch(e){}
 }
+async function quitarRevision(){try{const reg=await swListo();if('periodicSync' in reg)await reg.periodicSync.unregister('revisar-sorteo')}catch(e){}}
 async function pedirAviso(tipo){try{const reg=await swListo();(reg.active||navigator.serviceWorker.controller)?.postMessage({tipo})}catch(e){}}
 async function activarAvisos(){
-  const p=await Notification.requestPermission();
-  if(p==='granted'){await programarRevision();await pedirAviso('probar')}
-  show(cur);
+  let p=Notification.permission;
+  if(p==='default')p=await Notification.requestPermission(); // aquí Chrome muestra "Permitir / Bloquear"
+  if(p!=='granted'){estadoAviso='';show(cur);
+    if(p==='denied')alert('Chrome tiene bloqueadas las notificaciones. Permítelas en la configuración del sitio y vuelve a tocar Activar.');
+    return}
+  avActivo=true;try{localStorage.setItem('ljm_avisos','1')}catch(e){}
+  await marcarSW(true);await programarRevision();estadoAviso='';await pedirAviso('probar');show(cur);
+}
+async function desactivarAvisos(){
+  if(!confirm('¿Desactivar los avisos de resultados?'))return;
+  avActivo=false;try{localStorage.setItem('ljm_avisos','0')}catch(e){}
+  await marcarSW(false);await quitarRevision();estadoAviso='';show(cur);
 }
 if(PUEDE_AVISAR){
   addEventListener('load',()=>navigator.serviceWorker.register('sw.js').then(()=>{
-    if(Notification.permission==='granted'){programarRevision();pedirAviso('revisar')}
+    marcarSW(avActivo&&Notification.permission==='granted');
+    if(avActivo&&Notification.permission==='granted'){programarRevision();pedirAviso('revisar')}
   }).catch(()=>{}));
   navigator.serviceWorker.addEventListener('message',e=>{
     const x=e.data&&e.data.tipo==='aviso'&&e.data.estado;
