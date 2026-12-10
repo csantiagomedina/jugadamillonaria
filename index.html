@@ -261,7 +261,7 @@ function hoy(){
   <h2>Tus jugadas</h2>`+(P.jugadas.length?P.jugadas.map((p,i)=>ticket(p.t,i,p.n,p.m)).join(''):`<p class="note">Las jugadas del próximo sorteo aún no están listas.</p>`)+
   `<p class="note">La balota roja es la Loto Más (1–12). Las dos jugadas no comparten números: así la probabilidad de que alguna saque 3+ aciertos es 6.7%, el máximo con 2 jugadas.</p>`;
   const r=`<h2>${live?'¡Salió el sorteo!':'Último sorteo'}</h2>${resultado()}`;
-  return `<div class="cols">${live?`<div>${r}</div><div>${top}</div>`:`<div>${top}</div><div>${r}</div>`}</div>`;
+  return `<div class="cols"><div>${top}</div><div>${r}</div></div>`;
 }
 function res(){
   return `<h2>La pizarra</h2><p class="lead">Últimos sorteos, el más reciente arriba.</p><div class="board">`+S.sorteos.map(d=>`
