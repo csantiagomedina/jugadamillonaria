@@ -1,6 +1,6 @@
 // Service worker de La Jugada Millonaria: abre sin conexión y permite instalarla como app.
 // Cambia VERSION cuando cambie index.html para que los teléfonos tomen la versión nueva.
-const VERSION = 'ljm-v20';
+const VERSION = 'ljm-v21';
 const BASE = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'notif-icon-192.png', 'badge-96.png'];
 
 self.addEventListener('install', e => {

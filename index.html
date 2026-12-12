@@ -123,6 +123,8 @@ h2{font:400 21px/1.15 Bungee,Rubik,sans-serif;margin:6px 0 12px;color:var(--onwa
 .chk{display:flex;flex-wrap:wrap;gap:5px;margin-top:4px}
 .chk span{font:400 11.5px 'Space Mono',monospace;padding:2px 7px;border:1px solid #11914A66;color:var(--ok);border-radius:4px}
 .note{font-size:13.5px;color:var(--onwall2);line-height:1.55}
+.legal{display:flex;gap:8px;align-items:flex-start;max-width:560px;margin:4px 0 14px;padding:8px 10px;border:1px solid #fff4;border-radius:10px;font-size:12.5px;line-height:1.45;color:var(--onwall2)}
+.legal b{flex:none;font:700 11px Rubik,sans-serif;padding:2px 6px;border-radius:6px;background:#FFC72C;color:#1a1a1a}
 .avisos{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#0003;border-radius:10px;padding:10px 12px;margin-bottom:14px;font-size:13.5px;line-height:1.4}
 .avisos span{flex:1 1 180px}
 .avisos button+button{margin-left:-2px}
@@ -304,7 +306,8 @@ function hoy(){
   const top=pozo()+`<div class="drum">${drum()}<div class="cdw"><div class="cd" id="cd">${c}</div><div class="cdl" id="cdl">${l}</div>
   ${P.f?`<div class="hora">Sorteo ${esc(DIAS[P.d]||P.d)} ${esc(P.f.slice(0,5))} <b>8:55 PM</b></div>`:''}</div></div>
   <h2>Tus jugadas</h2>`+(P.jugadas.length?P.jugadas.map((p,i)=>ticket(p.t,i,p.n,p.m)).join('')+shareBox('hoy'):`<p class="note">Las jugadas del próximo sorteo aún no están listas.</p>`)+
-  `<p class="note">La balota roja es la Loto Más (1–12). Las dos jugadas no comparten números: así la probabilidad de que alguna saque 3+ aciertos es 6.7%, el máximo con 2 jugadas.</p>`;
+  `<p class="note">La balota roja es la Loto Más (1–12). Las dos jugadas no comparten números: así la probabilidad de que alguna saque 3+ aciertos es 6.7%, el máximo con 2 jugadas.</p>`+
+  `<p class="legal" role="note"><b>18+</b><span>Aviso: estas jugadas son sugerencias para entretenimiento y no garantizan premios. Esta app no tiene relación con Leidsa. Solo para mayores de 18 años; juega con responsabilidad.</span></p>`;
   const r=`<h2>${live?'¡Salió el sorteo!':'Último sorteo'}</h2>${resultado()}`;
   return `<div class="cols"><div>${top}</div><div>${r}</div></div>`;
 }
