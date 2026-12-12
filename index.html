@@ -50,6 +50,9 @@ h2{font:400 21px/1.15 Bungee,Rubik,sans-serif;margin:6px 0 12px;color:var(--onwa
 .cdl{font-size:13.5px;color:var(--onwall2);margin-top:6px}
 .hora{display:inline-flex;flex-wrap:wrap;gap:2px 8px;align-items:center;margin-top:10px;background:var(--red);color:#fff;font:700 13.5px Rubik,sans-serif;padding:5px 11px;border-radius:14px}
 .hora b{font:400 15px Bungee,sans-serif;color:var(--sign)}
+/* cuenta regresiva, texto y hora del sorteo alineados a la derecha (celular y computadora) */
+.cdw{text-align:right;min-width:0}
+.cdw .hora{justify-content:flex-end}
 /* ticket de papel térmico */
 .tk{background:var(--paper);color:var(--ink);padding:20px 16px;margin-bottom:14px;font-family:'Space Mono',monospace;
  -webkit-mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) bottom/14px 51% repeat-x,conic-gradient(from 135deg at top,#0000,#000 1deg 89deg,#0000 90deg) top/14px 51% repeat-x;
@@ -278,7 +281,7 @@ function pozo(){
 }
 function hoy(){
   const P=S.proximo,[c,l]=cdText(),live=Date.now()-drawTime((S.sorteos[0]||{}).f)<48*36e5;
-  const top=pozo()+`<div class="drum">${drum()}<div><div class="cd" id="cd">${c}</div><div class="cdl" id="cdl">${l}</div>
+  const top=pozo()+`<div class="drum">${drum()}<div class="cdw"><div class="cd" id="cd">${c}</div><div class="cdl" id="cdl">${l}</div>
   ${P.f?`<div class="hora">Sorteo ${esc(DIAS[P.d]||P.d)} ${esc(P.f.slice(0,5))} <b>8:55 PM</b></div>`:''}</div></div>
   <h2>Tus jugadas</h2>`+(P.jugadas.length?P.jugadas.map((p,i)=>ticket(p.t,i,p.n,p.m)).join(''):`<p class="note">Las jugadas del próximo sorteo aún no están listas.</p>`)+
   `<p class="note">La balota roja es la Loto Más (1–12). Las dos jugadas no comparten números: así la probabilidad de que alguna saque 3+ aciertos es 6.7%, el máximo con 2 jugadas.</p>`;
@@ -368,7 +371,7 @@ function show(v){
   cur=v;
   document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));
   try{localStorage.setItem('ljm_tab',v)}catch(e){}
-  if(!S){$('view').innerHTML=`<div class="drum">${drum()}<div><div class="cd">Cargando…</div><div class="cdl">${esc(aviso||'Buscando los últimos sorteos')}</div></div></div>`;tombola();return}
+  if(!S){$('view').innerHTML=`<div class="drum">${drum()}<div class="cdw"><div class="cd">Cargando…</div><div class="cdl">${esc(aviso||'Buscando los últimos sorteos')}</div></div></div>`;tombola();return}
   $('view').innerHTML=(aviso?`<div class="warn">${esc(aviso)}</div>`:'')+V[v]();
   const g=$('go');if(g)g.onclick=generar;
   const av=$('activarAv');if(av)av.onclick=activarAvisos;
