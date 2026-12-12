@@ -1,0 +1,50 @@
+# Histórico central: después de cada sorteo del Loto (miércoles y sábado, 8:55 PM RD)
+# lee el resultado oficial de leidsa.com y lo agrega a data/historial/sorteos.json,
+# junto con las jugadas del sistema de ese sorteo (data/historial/jugadas.json).
+# Solo usa el GITHUB_TOKEN del propio repositorio.
+name: Histórico del Loto
+
+on:
+  schedule:
+    # Hora UTC. 02:15 y 04:15 UTC del jueves y domingo = 10:15 PM y 12:15 AM en RD;
+    # 12:15 UTC = 8:15 AM en RD, por si el resultado salió tarde.
+    - cron: "15 2,4,12 * * 4,0"
+  workflow_dispatch:
+    inputs:
+      todo:
+        description: "Leer todos los sorteos que ofrece leidsa.com (no solo los últimos)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: historial
+  cancel-in-progress: false
+
+jobs:
+  actualizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Instalar navegador sin pantalla
+        run: |
+          pip install playwright==1.49.1
+          python -m playwright install --with-deps chromium
+      - name: Leer resultados de leidsa.com
+        run: python scripts/leidsa_loto.py ${{ inputs.todo && '--todo' || '' }} > /tmp/leidsa.json
+      - name: Actualizar histórico
+        run: python scripts/actualizar_historial.py /tmp/leidsa.json
+      - name: Guardar cambios
+        run: |
+          if git diff --quiet -- data/historial; then echo "Sin cambios"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/historial
+          git commit -m "Histórico: resultados y jugadas al $(TZ=America/Santo_Domingo date +%d/%m/%Y)"
+          git push

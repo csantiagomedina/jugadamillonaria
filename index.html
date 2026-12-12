@@ -335,10 +335,13 @@ const rnd=k=>{const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%k
 const sample=()=>{const p=[...Array(40)].map((_,i)=>i+1);for(let i=39;i>0;i--){const j=rnd(i+1);[p[i],p[j]]=[p[j],p[i]]}return p.slice(0,6).sort((a,b)=>a-b)};
 const consec=s=>s.slice(1).filter((n,i)=>n-s[i]===1).length;
 function ctx(){
-  const last=new Set(S.sorteos[0].n),prev=new Set((S.sorteos[1]||{n:[]}).n),hist=new Set(S.sorteos.map(d=>d.n.join()));
+  const last=new Set(S.sorteos[0].n),prev=new Set((S.sorteos[1]||{n:[]}).n),hist=new Set([...S.sorteos,...HC.sorteos].map(d=>d.n.join()));
   const term={};S.sorteos.slice(0,5).flatMap(d=>d.n).forEach(n=>term[n%10]=(term[n%10]||0)+1);
   const mn=Math.min(...[...Array(10)].map((_,t)=>term[t]||0));
-  return{last,prev,hist,cold:[...Array(10).keys()].filter(t=>(term[t]||0)===mn)};
+  // Histórico central (data/historial): jugadas del sistema de todos los sorteos
+  const m=new Map();[...HC.jugadas,...S.jugadas,...(S.proximo.jugadas||[])].forEach(j=>m.set(j.n.join(),j.n));
+  const ref=[...m.values()],uso=Array(41).fill(0);ref.forEach(n=>n.forEach(x=>uso[x]++));
+  return{last,prev,hist,cold:[...Array(10).keys()].filter(t=>(term[t]||0)===mn),ref,refSet:new Set(m.keys()),uso};
 }
 function ok(s,X){
   const t=sum(s);if(t<105||t>141)return 0;
@@ -350,9 +353,24 @@ function ok(s,X){
   if(s.filter(n=>X.last.has(n)).length>1||s.filter(n=>X.prev.has(n)).length>1)return 0;
   if(X.hist.has(s.join()))return 0;if(new Set(s.map(n=>n%10)).size<5)return 0;
   const t3=s.slice(0,3);if(t3.every(n=>n%5===0)||t3.every(n=>n%7===0))return 0;
+  // Histórico central: ni repetir una jugada del sistema ya dada, ni parecerse en 4 o más números
+  if(X.refSet.has(s.join()))return 0;
+  for(const r of X.ref){let c=0;for(const n of s)if(r.includes(n)&&++c>=4)return 0}
   return 1;
 }
-function find(c,X){for(let i=0;i<400000;i++){const s=sample();if(ok(s,X)&&c(s))return s}return null}
+// Busca 8 candidatas válidas y se queda con la que usa los números menos repetidos en las jugadas del sistema
+function find(c,X,K=8){let best=null,bs=1e9,k=0;for(let i=0;i<400000&&k<K;i++){const s=sample();if(ok(s,X)&&c(s)){k++;const sc=s.reduce((a,n)=>a+X.uso[n],0);if(sc<bs){bs=sc;best=s}}}return best}
+// Histórico central del repositorio: data/historial/sorteos.json y jugadas.json (lo actualiza la tarea de GitHub)
+let HC={sorteos:[],jugadas:[]};
+async function cargarHistorial(){
+  try{
+    const[a,b]=await Promise.all(['sorteos','jugadas'].map(k=>fetch(`data/historial/${k}.json?v=`+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():{})));
+    const ok6=x=>x&&fecha(x.f)!==null&&seis(x.n);
+    HC={sorteos:(Array.isArray(a.sorteos)?a.sorteos:[]).filter(ok6).map(x=>({f:x.f,n:[...x.n].sort((p,q)=>p-q)})).slice(0,5000),
+        jugadas:(Array.isArray(b.jugadas)?b.jugadas:[]).filter(ok6).map(x=>({f:x.f,n:[...x.n].sort((p,q)=>p-q)})).slice(0,5000)};
+    if(cur==='gen')show('gen');
+  }catch(e){}
+}
 let gen=null;
 function generar(){
   const X=ctx();
@@ -394,13 +412,14 @@ function compartirWA(k){
   window.open(`https://wa.me/${tel}?text=${encodeURIComponent(txt)}`,'_blank','noopener');
 }
 function genV(){
-  const checks=['suma 105–141','pares 2–4','bajos 2–4','máx 2/década','sin escaleras','uno >31','máx 1 repetido','nunca salió'];
+  const checks=['suma 105–141','pares 2–4','bajos 2–4','máx 2/década','sin escaleras','uno >31','máx 1 repetido','nunca salió','nueva vs. histórico'];
   return `<h2>Gira la tómbola</h2><button class="btn" id="go">Generar 2 jugadas</button>`+
   (gen==='err'?`<div class="tk">No se encontró combinación. Vuelve a intentar.</div>`:gen?`<div class="tks">`+gen.map((g,i)=>ticket(i?'Expansión':'Consecutivos',i,g[0],g[1],
    `<div class="chk">${checks.map(c=>`<span>✓ ${c}</span>`).join('')}</div>`)).join('')+`</div>`+
   shareBox('gen')+
   `<p class="note">Sin números en común entre las dos. Estas no se guardan ni se comparan con el sorteo: las oficiales están en la pestaña Jugadas.</p>`:
-  `<p class="note">Usa los mismos filtros que la tarea automática, con los 5 sorteos más recientes (último: ${esc(S.sorteos[0].f)}). Terminaciones menos vistas: ${ctx().cold.join(', ')}.</p>`)+
+  `<p class="note">Usa los mismos filtros que la tarea automática, con los 5 sorteos más recientes (último: ${esc(S.sorteos[0].f)}). Terminaciones menos vistas: ${ctx().cold.join(', ')}.</p>`+
+  `<p class="note">Histórico central: ${new Set([...S.sorteos,...HC.sorteos].map(d=>d.f)).size} sorteos y ${ctx().ref.length} jugadas del sistema. No repite ningún sorteo ni jugada ya dada, descarta las que se parecen en 4 o más números a una jugada dada y prefiere los números menos usados.</p>`)+
   `<p class="note">Todas las combinaciones tienen la misma probabilidad: 1 en 3,838,380 para los 6. Los filtros no la aumentan. Juega con responsabilidad.</p>`;
 }
 // Ayuda (botón ? de la barra): avisos de resultados y cómo jugar el Loto
@@ -481,7 +500,7 @@ async function cargar(){
     if(!S){aviso='No se pudieron cargar los datos ahora mismo.';$('sub').textContent='sin conexión'}
   }finally{clearTimeout(timer);show(cur)}
 }
-cargar();
+cargar();cargarHistorial();
 // Al volver a la app: refresca la cuenta regresiva y, si pasó más de 1 hora, los datos
 let ultimaCarga=Date.now();
 document.addEventListener('visibilitychange',()=>{if(document.hidden)return;

@@ -13,6 +13,9 @@ App móvil con el histórico del Loto Leidsa (6/40), las jugadas del próximo so
 | `historico_a_datos.py` | Genera `datos.json` desde el histórico: `python3 historico_a_datos.py historico_loto.md datos.json`. Así la app muestra siempre las mismas jugadas que la tarea programada. |
 | `manifest.webmanifest`, `icon-*.png` | Para instalarla como app |
 | `sw.js` | Abre la app sin conexión con los últimos datos guardados. Sube `VERSION` dentro del archivo cuando cambies `index.html`. |
+| `data/historial/` | Histórico central: `sorteos.json` (resultados oficiales de leidsa.com) y `jugadas.json` (jugadas del sistema de cada sorteo, con aciertos). El generador de la app lo lee. |
+| `.github/workflows/historial.yml` | Tarea de GitHub: después de cada sorteo (mié y sáb) lee el resultado en leidsa.com y actualiza el histórico. Se puede correr a mano en Actions → Histórico del Loto (con "todo" lee todos los sorteos que ofrece Leidsa). |
+| `scripts/` | `leidsa_loto.py` lee los resultados de leidsa.com; `actualizar_historial.py` los agrega al histórico. |
 | `.nojekyll` | Le dice a GitHub Pages que sirva los archivos tal cual |
 
 ## Publicarla en línea (GitHub Pages)
