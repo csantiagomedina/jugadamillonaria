@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-title" content="La Jugada">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="application-name" content="La Jugada">
-<title>Jugada Millonaria Móvil</title>
+<title>La Jugada Millonaria · Loto Leidsa 6/40</title>
 <meta name="claude:search" content="App móvil del Loto Leidsa 6/40 con las jugadas del próximo sorteo, una cuenta regresiva con la hora del sorteo, el resultado del último sorteo con los aciertos y si hubo premio, el historial de resultados, el récord y un generador de jugadas con filtros. Estilo de banca de lotería dominicana: letrero amarillo, fondo turquesa, tickets de papel térmico, balotas brillantes y una tómbola animada.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="theme-color" content="#FFC72C">
@@ -131,7 +131,7 @@ h2{font:400 21px/1.15 Bungee,Rubik,sans-serif;margin:6px 0 12px;color:var(--onwa
 .chk span{font:400 11.5px 'Space Mono',monospace;padding:2px 7px;border:1px solid #11914A66;color:var(--ok);border-radius:4px}
 .note{font-size:13.5px;color:var(--onwall2);line-height:1.55}
 .legal{display:flex;gap:8px;align-items:flex-start;max-width:560px;margin:4px 0 14px;padding:8px 10px;border:1px solid #fff4;border-radius:10px;font-size:12.5px;line-height:1.45;color:var(--onwall2)}
-.pie{clear:both;text-align:center;font-size:13px;color:var(--onwall2);margin:18px 0 4px}.pie a{color:var(--onwall);font-weight:700}
+.pie{clear:both;text-align:center;font-size:13px;line-height:1.7;color:var(--onwall2);margin:18px 0 4px}.pie span{font-size:12px}.pie a{color:var(--onwall);font-weight:700}
 .legal b{flex:none;font:700 11px Rubik,sans-serif;padding:2px 6px;border-radius:6px;background:#FFC72C;color:#1a1a1a}
 .avisos{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#0003;border-radius:10px;padding:10px 12px;margin-bottom:14px;font-size:13.5px;line-height:1.4}
 .avisos span{flex:1 1 180px}
@@ -231,6 +231,7 @@ nav button{font-size:clamp(10.5px,3.1vw,12.5px);white-space:nowrap}
 
 <div class="app">
   <header><h1>La Jugada Millonaria</h1><p><span>Loto Leidsa 6/40</span><span id="sub">cargando…</span></p></header>
+  <noscript><div style="padding:16px;color:#fff">La Jugada Millonaria muestra el histórico del Loto Leidsa 6/40, dos jugadas sugeridas para cada sorteo y tus aciertos. Necesita JavaScript activado. <a href="acerca.html" style="color:#FFC72C">Acerca de</a> · <a href="privacidad.html" style="color:#FFC72C">Privacidad</a>. Solo para mayores de 18 años.</div></noscript>
   <main id="view" aria-live="polite"></main>
   <nav role="tablist">
     <button role="tab" data-v="hoy"><span class="pill"><svg viewBox="0 0 24 24"><path d="M4 5h16v14l-2-1.5-2 1.5-2-1.5-2 1.5-2-1.5-2 1.5-2-1.5L4 19z"/><path d="M8 10h8M8 14h5"/></svg></span>Jugadas</button>
@@ -362,7 +363,7 @@ function hoy(){
   ${P.f?`<div class="hora">Sorteo ${esc(DIAS[P.d]||P.d)} ${esc(P.f.slice(0,5))} <b>8:55 PM</b></div>`:''}</div></div>
   ${acumulado()}<h2>Tus jugadas</h2>`+(P.jugadas.length?P.jugadas.map((p,i)=>ticket(p.t,i,p.n,p.m)).join('')+shareBox('hoy'):`<p class="note">Las jugadas del próximo sorteo aún no están listas.</p>`)+
   `<p class="note">La balota roja es la Loto Más (1–12). Las dos jugadas no comparten números: así la probabilidad de que alguna saque 3+ aciertos es 6.7%, el máximo con 2 jugadas.</p>`+
-  `<p class="legal" role="note"><b>18+</b><span>Aviso: estas jugadas son sugerencias para entretenimiento y no garantizan premios. Esta app no tiene relación con Leidsa. Solo para mayores de 18 años; juega con responsabilidad.</span></p>`;
+  `<p class="legal" role="note"><b>18+</b><span>Aviso: estas jugadas son sugerencias para entretenimiento y no garantizan premios. Esta app no vende jugadas ni boletos y no tiene relación con Leidsa. Solo para mayores de 18 años; juega con responsabilidad.</span></p>`;
   const r=`<h2>${live?'¡Salió el sorteo!':'Último sorteo'}</h2>${resultado()}`+ultimoGanador();
   return `<div class="cols"><div>${top}</div><div>${r}</div></div>`;
 }
@@ -549,7 +550,7 @@ function guia(){
 const V={hoy,rec,gen:genV,gan:ganV,ayuda:ayudaV};
 let cur='hoy';try{cur=localStorage.getItem('ljm_tab')||'hoy'}catch(e){}
 if(!V[cur])cur='hoy';
-const pie=()=>`<p class="pie"><a href="acerca.html">Acerca de</a> · <a href="privacidad.html">Privacidad</a></p>`;
+const pie=()=>`<p class="pie"><a href="acerca.html">Acerca de</a> · <a href="privacidad.html">Privacidad</a><br><span>18+ · No vendemos jugadas ni boletos · Juega con responsabilidad</span></p>`;
 function show(v){
   cur=v;
   document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));

@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://csantiagomedina.github.io/jugadamillonaria/sitemap.xml
