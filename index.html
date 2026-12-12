@@ -425,17 +425,19 @@ cargar();
 // Al volver a la app: refresca la cuenta regresiva y, si pasó más de 1 hora, los datos
 let ultimaCarga=Date.now();
 document.addEventListener('visibilitychange',()=>{if(document.hidden)return;
+  if(typeof avisoListo==='function'&&avisoListo())pedirAviso('revisar');
   if(Date.now()-ultimaCarga>36e5){ultimaCarga=Date.now();cargar()}else if(S&&cur==='hoy'&&$('cd')){const[c,l]=cdText();$('cd').textContent=c;$('cdl').textContent=l}});
 // Modo sin conexión e instalación como app
 const PUEDE_AVISAR='serviceWorker' in navigator&&'Notification' in window&&isSecureContext;
 let estadoAviso='';
+const ES_IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 // El usuario decide en la app: "Activar avisos" / "Desactivar". El permiso de Chrome solo se pide al activar.
 let avActivo=false;try{avActivo=localStorage.getItem('ljm_avisos')==='1'}catch(e){}
 function avisosV(){
   if(!PUEDE_AVISAR)return'';
   const p=Notification.permission;
-  if(p==='denied')return`<div class="avisos"><span>🔕 Chrome tiene bloqueadas las notificaciones de esta app. Para activarlas: menú ⋮ → Configuración → Notificaciones (o el candado de la barra → Permisos) y permítelas. Luego vuelve y toca Activar.</span><button id="activarAv">Activar avisos</button></div>`;
-  if(avActivo&&p==='granted')return`<div class="avisos"><span>🔔 <b>Avisos activados.</b> Te llega una notificación con tus aciertos y si ganaste cuando se valida cada sorteo.${estadoAviso?' '+esc(estadoAviso):''}</span><button id="probarAv">Probar</button><button id="desactAv" style="background:#0002;color:inherit">Desactivar</button></div>`;
+  if(p==='denied')return`<div class="avisos"><span>🔕 ${ES_IOS?'El iPhone tiene bloqueadas las notificaciones de esta app. Para activarlas: Ajustes → Notificaciones → La Jugada y permítelas.':'Chrome tiene bloqueadas las notificaciones de esta app. Para activarlas: menú ⋮ → Configuración → Notificaciones (o el candado de la barra → Permisos) y permítelas.'} Luego vuelve y toca Activar.</span><button id="activarAv">Activar avisos</button></div>`;
+  if(avActivo&&p==='granted')return`<div class="avisos"><span>🔔 <b>Avisos activados.</b> Te llega una notificación con tus aciertos y si ganaste cuando se valida cada sorteo.${ES_IOS?' En iPhone el aviso llega cuando la app está abierta o al volver a ella.':' Con la app instalada, Android también revisa en segundo plano.'}${estadoAviso?' '+esc(estadoAviso):''}</span><button id="probarAv">Probar</button><button id="desactAv" style="background:#0002;color:inherit">Desactivar</button></div>`;
   return`<div class="avisos"><span>🔕 <b>Avisos desactivados.</b> Actívalos para recibir una notificación con tus aciertos y si ganaste después de cada sorteo.</span><button id="activarAv">Activar avisos</button></div>`;
 }
 async function swListo(){return navigator.serviceWorker.ready}
@@ -443,7 +445,7 @@ async function marcarSW(activo){try{const c=await caches.open('ljm-avisos');awai
 async function programarRevision(){
   try{const reg=await swListo();
     if('periodicSync' in reg){const st=await navigator.permissions.query({name:'periodic-background-sync'}).catch(()=>({state:'denied'}));
-      if(st.state==='granted')await reg.periodicSync.register('revisar-sorteo',{minInterval:6*36e5})}}catch(e){}
+      if(st.state==='granted')await reg.periodicSync.register('revisar-sorteo',{minInterval:36e5})}}catch(e){}
 }
 async function quitarRevision(){try{const reg=await swListo();if('periodicSync' in reg)await reg.periodicSync.unregister('revisar-sorteo')}catch(e){}}
 async function pedirAviso(tipo){try{const reg=await swListo();(reg.active||navigator.serviceWorker.controller)?.postMessage({tipo})}catch(e){}}
@@ -461,7 +463,9 @@ async function desactivarAvisos(){
   avActivo=false;try{localStorage.setItem('ljm_avisos','0')}catch(e){}
   await marcarSW(false);await quitarRevision();estadoAviso='';show(cur);
 }
+function avisoListo(){return PUEDE_AVISAR&&avActivo&&Notification.permission==='granted'}
 if(PUEDE_AVISAR){
+  setInterval(()=>{if(avisoListo())pedirAviso('revisar')},15*6e4); // mientras la app siga viva, también en segundo plano
   addEventListener('load',()=>navigator.serviceWorker.register('sw.js').then(()=>{
     marcarSW(avActivo&&Notification.permission==='granted');
     if(avActivo&&Notification.permission==='granted'){programarRevision();pedirAviso('revisar')}

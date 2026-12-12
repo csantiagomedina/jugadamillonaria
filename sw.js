@@ -1,6 +1,6 @@
 // Service worker de La Jugada Millonaria: abre sin conexión y permite instalarla como app.
 // Cambia VERSION cuando cambie index.html para que los teléfonos tomen la versión nueva.
-const VERSION = 'ljm-v13';
+const VERSION = 'ljm-v14';
 const BASE = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
@@ -63,6 +63,7 @@ self.addEventListener('fetch', e => {
 // muestra una notificación con el resultado, tus aciertos y si hubo premio.
 // Se revisa al abrir la app y, con la app instalada en Android, en segundo plano
 // (Periodic Background Sync: Chrome decide cuándo, normalmente varias veces al día).
+// En iPhone no existe revisión en segundo plano sin un servidor de push: avisa al abrir o volver a la app.
 const AVISOS = 'ljm-avisos'; // caché aparte: no se borra al cambiar VERSION
 const p2 = n => String(n).padStart(2, '0');
 const seis = n => Array.isArray(n) && n.length === 6 && n.every(x => Number.isInteger(x) && x >= 1 && x <= 40) && new Set(n).size === 6;
