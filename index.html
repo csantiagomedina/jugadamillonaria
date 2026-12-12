@@ -131,6 +131,7 @@ h2{font:400 21px/1.15 Bungee,Rubik,sans-serif;margin:6px 0 12px;color:var(--onwa
 .chk span{font:400 11.5px 'Space Mono',monospace;padding:2px 7px;border:1px solid #11914A66;color:var(--ok);border-radius:4px}
 .note{font-size:13.5px;color:var(--onwall2);line-height:1.55}
 .legal{display:flex;gap:8px;align-items:flex-start;max-width:560px;margin:4px 0 14px;padding:8px 10px;border:1px solid #fff4;border-radius:10px;font-size:12.5px;line-height:1.45;color:var(--onwall2)}
+.pie{clear:both;text-align:center;font-size:13px;color:var(--onwall2);margin:18px 0 4px}.pie a{color:var(--onwall);font-weight:700}
 .legal b{flex:none;font:700 11px Rubik,sans-serif;padding:2px 6px;border-radius:6px;background:#FFC72C;color:#1a1a1a}
 .avisos{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#0003;border-radius:10px;padding:10px 12px;margin-bottom:14px;font-size:13.5px;line-height:1.4}
 .avisos span{flex:1 1 180px}
@@ -548,12 +549,13 @@ function guia(){
 const V={hoy,rec,gen:genV,gan:ganV,ayuda:ayudaV};
 let cur='hoy';try{cur=localStorage.getItem('ljm_tab')||'hoy'}catch(e){}
 if(!V[cur])cur='hoy';
+const pie=()=>`<p class="pie"><a href="acerca.html">Acerca de</a> · <a href="privacidad.html">Privacidad</a></p>`;
 function show(v){
   cur=v;
   document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));
   try{localStorage.setItem('ljm_tab',v)}catch(e){}
   if(!S){$('view').innerHTML=`<div class="drum">${drum()}<div class="cdw"><div class="cd">Cargando…</div><div class="cdl">${esc(aviso||'Buscando los últimos sorteos')}</div></div></div>`;tombola();return}
-  $('view').innerHTML=(aviso?`<div class="warn">${esc(aviso)}</div>`:'')+V[v]();
+  $('view').innerHTML=(aviso?`<div class="warn">${esc(aviso)}</div>`:'')+V[v]()+pie();
   const g=$('go');if(g)g.onclick=generar;
   for(const k of['gen','hoy']){const wa=$('waBtn-'+k);if(wa)wa.onclick=()=>compartirWA(k);
     const wt=$('waTel-'+k);if(wt)wt.onkeydown=e=>{if(e.key==='Enter')compartirWA(k)};

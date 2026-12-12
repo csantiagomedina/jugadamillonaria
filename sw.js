@@ -1,7 +1,7 @@
 // Service worker de La Jugada Millonaria: abre sin conexión y permite instalarla como app.
 // Cambia VERSION cuando cambie index.html para que los teléfonos tomen la versión nueva.
-const VERSION = 'ljm-v32';
-const BASE = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'notif-icon-192.png', 'badge-96.png'];
+const VERSION = 'ljm-v33';
+const BASE = ['./', 'index.html', 'privacidad.html', 'acerca.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'notif-icon-192.png', 'badge-96.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(BASE)).then(() => self.skipWaiting()));
@@ -39,11 +39,12 @@ self.addEventListener('fetch', e => {
 
   // Páginas: red primero (para ver cambios enseguida), caché si no hay conexión
   if (req.mode === 'navigate') {
+    const pagina = /\/(privacidad|acerca)\.html$/.test(url.pathname) ? url.pathname.split('/').pop() : 'index.html';
     e.respondWith(
       fetch(req).then(r => {
-        if (r.ok) { const copia = r.clone(); caches.open(VERSION).then(c => c.put('index.html', copia)); }
+        if (r.ok) { const copia = r.clone(); caches.open(VERSION).then(c => c.put(pagina, copia)); }
         return r;
-      }).catch(() => caches.match('index.html'))
+      }).catch(() => caches.match(pagina).then(r => r || caches.match('index.html')))
     );
     return;
   }
