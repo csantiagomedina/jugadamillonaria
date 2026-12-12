@@ -520,7 +520,7 @@ function show(v){
   for(const k of['gen','hoy']){const wa=$('waBtn-'+k);if(wa)wa.onclick=()=>compartirWA(k);
     const wt=$('waTel-'+k);if(wt)wt.onkeydown=e=>{if(e.key==='Enter')compartirWA(k)};
     const wp=$('waPais-'+k);if(wp)wp.onchange=()=>{waPais=wp.value;const v=$('waPaisV-'+k);if(v)v.textContent=paisCorto();if(wt)wt.placeholder=waPais==='DO'?'809 555 1234':'Número'}}
-  document.querySelectorAll('[data-gp]').forEach(b=>b.onclick=()=>{ganP=+b.dataset.gp;show('gan');const h=$('view');if(h&&h.scrollIntoView)h.scrollIntoView({block:'start'})});
+  document.querySelectorAll('[data-gp]').forEach(b=>b.onclick=()=>{ganP=+b.dataset.gp;show('gan');const h=$('view');if(h)h.scrollTop=0;window.scrollTo(0,0)});
   const av=$('activarAv');if(av)av.onclick=activarAvisos;
   const pv=$('probarAv');if(pv)pv.onclick=()=>pedirAviso('probar');
   const dv=$('desactAv');if(dv)dv.onclick=desactivarAvisos;
