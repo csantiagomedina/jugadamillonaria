@@ -1,6 +1,6 @@
 // Service worker de La Jugada Millonaria: abre sin conexión y permite instalarla como app.
 // Cambia VERSION cuando cambie index.html para que los teléfonos tomen la versión nueva.
-const VERSION = 'ljm-v28';
+const VERSION = 'ljm-v29';
 const BASE = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'notif-icon-192.png', 'badge-96.png'];
 
 self.addEventListener('install', e => {
@@ -21,7 +21,7 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET' || url.origin !== location.origin) return; // fuentes y enlaces externos: directo a la red
 
   // datos.json, el histórico y los ganadores (data/historial/*.json, data/ganadores/*.json): siempre la red primero; sin conexión, la última copia guardada
-  const hist = /\/data\/(historial|ganadores)\/[a-z]+\.json$/.exec(url.pathname);
+  const hist = /\/data\/(historial|ganadores|acumulado)\/[a-z]+\.json$/.exec(url.pathname);
   if (url.pathname.endsWith('/datos.json') || hist) {
     const clave = hist ? 'data/' + hist[1] + '/' + url.pathname.split('/').pop() : 'datos.json';
     e.respondWith(
