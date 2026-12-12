@@ -1,6 +1,6 @@
 // Service worker de La Jugada Millonaria: abre sin conexión y permite instalarla como app.
 // Cambia VERSION cuando cambie index.html para que los teléfonos tomen la versión nueva.
-const VERSION = 'ljm-v22';
+const VERSION = 'ljm-v23';
 const BASE = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'notif-icon-192.png', 'badge-96.png'];
 
 self.addEventListener('install', e => {
@@ -20,10 +20,10 @@ self.addEventListener('fetch', e => {
   const url = new URL(req.url);
   if (req.method !== 'GET' || url.origin !== location.origin) return; // fuentes y enlaces externos: directo a la red
 
-  // datos.json y el histórico (data/historial/*.json): siempre la red primero; sin conexión, la última copia guardada
-  const hist = /\/data\/historial\/[a-z]+\.json$/.test(url.pathname);
+  // datos.json, el histórico y los ganadores (data/historial/*.json, data/ganadores/*.json): siempre la red primero; sin conexión, la última copia guardada
+  const hist = /\/data\/(historial|ganadores)\/[a-z]+\.json$/.exec(url.pathname);
   if (url.pathname.endsWith('/datos.json') || hist) {
-    const clave = hist ? 'data/historial/' + url.pathname.split('/').pop() : 'datos.json';
+    const clave = hist ? 'data/' + hist[1] + '/' + url.pathname.split('/').pop() : 'datos.json';
     e.respondWith(
       fetch(req).then(r => {
         if (r.ok) { const copia = r.clone(); caches.open(VERSION).then(c => c.put(clave, copia)); }

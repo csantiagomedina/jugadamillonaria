@@ -37,7 +37,7 @@ header{background:var(--sign);color:var(--red);padding:calc(env(safe-area-inset-
 header h1{font:400 26px/1 Bungee,Rubik,sans-serif;margin:0;letter-spacing:-.01em}
 header p{margin:4px 0 0;font:700 13px Rubik,sans-serif;color:#1A1A1A;display:flex;gap:10px;flex-wrap:wrap}
 main{overflow-y:auto;padding:16px max(16px,env(safe-area-inset-right,0px)) calc(110px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
-nav{position:absolute;z-index:5;left:max(14px,env(safe-area-inset-left,0px));right:max(14px,env(safe-area-inset-right,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));display:grid;grid-template-columns:repeat(5,1fr);background:color-mix(in srgb,var(--sign) 78%,transparent);-webkit-backdrop-filter:blur(10px) saturate(1.4);backdrop-filter:blur(10px) saturate(1.4);border:3px solid color-mix(in srgb,var(--red) 85%,transparent);border-radius:24px;padding:4px;box-shadow:0 10px 24px #0006,0 3px 0 #8f1610}
+nav{position:absolute;z-index:5;left:max(14px,env(safe-area-inset-left,0px));right:max(14px,env(safe-area-inset-right,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));display:grid;grid-template-columns:repeat(6,1fr);background:color-mix(in srgb,var(--sign) 78%,transparent);-webkit-backdrop-filter:blur(10px) saturate(1.4);backdrop-filter:blur(10px) saturate(1.4);border:3px solid color-mix(in srgb,var(--red) 85%,transparent);border-radius:24px;padding:4px;box-shadow:0 10px 24px #0006,0 3px 0 #8f1610}
 nav button{border:0;background:none;color:#1A1A1A;font:700 12.5px Rubik,sans-serif;padding:5px 2px 6px;border-radius:18px;display:grid;justify-items:center;gap:2px;cursor:pointer;min-height:52px}
 nav button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round;shape-rendering:geometricPrecision}
 .pill{display:grid;place-items:center;width:46px;height:26px;border-radius:13px;transition:background .15s}
@@ -154,6 +154,19 @@ h2{font:400 21px/1.15 Bungee,Rubik,sans-serif;margin:6px 0 12px;color:var(--onwa
 .premios td{padding:6px 4px;border-top:2px dashed #0002;vertical-align:top}
 .premios td:first-child{font-weight:700}
 .premios .w{color:var(--ok);font-weight:700}
+/* ganadores (premios mayores de Leidsa) */
+.gfil{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
+.gfil button{border:2px solid var(--sign);background:none;color:var(--onwall);font:700 13.5px Rubik,sans-serif;padding:6px 14px;border-radius:18px;cursor:pointer;min-height:36px}
+.gfil button[aria-pressed=true]{background:var(--sign);color:#1A1A1A}
+.gr{padding:10px 0;border-bottom:1px dashed #F4F1EA40;display:grid;gap:6px}
+.gr:last-child{border:0}
+.gh{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}
+.gh b{font:400 16px Bungee,sans-serif;color:#FFC72C}
+.gh .d{font:700 13px 'Space Mono',monospace;opacity:.85;margin-left:auto}
+.gj{font:700 11.5px Rubik,sans-serif;padding:2px 8px;border-radius:10px;background:#E2231A;color:#fff}
+.gj.k{background:#2F6FE0}
+.gr .sm{font-size:12.5px;opacity:.8}
+.gmas{display:block;margin:12px 0 0;border:0;border-radius:20px;background:var(--sign);color:#1A1A1A;font:700 14px Rubik,sans-serif;padding:9px 18px;cursor:pointer}
 /* Android: sin agrandado automático de texto y nada que se corte en pantallas estrechas */
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{overflow-wrap:break-word}
@@ -174,7 +187,7 @@ nav button{font-size:clamp(10.5px,3.1vw,12.5px);white-space:nowrap}
 @media(max-width:899.98px){
  nav{left:50%;right:auto;transform:translateX(-50%);width:min(calc(100% - 28px),400px);bottom:calc(12px + env(safe-area-inset-bottom,0px));border-width:2.5px;border-radius:999px;padding:3px 8px}
  nav button{min-height:0;padding:4px 0 3px;gap:0;border-radius:999px;font-size:10px;line-height:1.15;letter-spacing:.01em}
- .pill{width:46px;height:30px;border-radius:15px}
+ .pill{width:42px;height:30px;border-radius:15px}
  nav button svg{width:25px;height:25px;stroke-width:2}
  main{padding-bottom:calc(88px + env(safe-area-inset-bottom,0px))}
 }
@@ -210,6 +223,7 @@ nav button{font-size:clamp(10.5px,3.1vw,12.5px);white-space:nowrap}
     <button role="tab" data-v="res"><span class="pill"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="1"/><path d="M8 21l4-4 4 4"/></svg></span>Resultados</button>
     <button role="tab" data-v="rec"><span class="pill"><svg viewBox="0 0 24 24"><path d="M5 20V10M12 20V4M19 20v-7"/></svg></span>Récord</button>
     <button role="tab" data-v="gen"><span class="pill"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="10" cy="10" r="2"/><circle cx="15" cy="14" r="1.5"/></svg></span>Generar</button>
+    <button role="tab" data-v="gan"><span class="pill"><svg viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4"/><path d="M12 13v4M8.5 20h7M10 17h4v3h-4z"/></svg></span>Ganadores</button>
     <button role="tab" data-v="ayuda" aria-label="Ayuda: cómo jugar y avisos"><span class="pill"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.3a2.6 2.6 0 0 1 5 .9c0 1.7-2.5 2.3-2.5 3.8"/><path d="M12 17.2v.01"/></svg></span>Ayuda</button>
   </nav>
 </div>
@@ -422,6 +436,30 @@ function genV(){
   `<p class="note">Histórico central: ${new Set([...S.sorteos,...HC.sorteos].map(d=>d.f)).size} sorteos y ${ctx().ref.length} jugadas del sistema. No repite ningún sorteo ni jugada ya dada, descarta las que se parecen en 4 o más números a una jugada dada y prefiere los números menos usados.</p>`)+
   `<p class="note">Todas las combinaciones tienen la misma probabilidad: 1 en 3,838,380 para los 6. Los filtros no la aumentan. Juega con responsabilidad.</p>`;
 }
+// Ganadores: premios mayores publicados por Leidsa (data/ganadores/ganadores.json). Sin nombres, fotos, negocios ni direcciones.
+let GN=null,ganF='Todos',ganN=30;
+const rd=n=>'RD$ '+Math.round(n).toLocaleString('en-US');
+async function cargarGanadores(){
+  try{
+    const a=await fetch('data/ganadores/ganadores.json?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():{});
+    const ok=x=>x&&(x.j==='Loto'||x.j==='Super Kino')&&fecha(x.f)!==null&&Number.isFinite(x.monto)&&x.monto>0&&
+      Array.isArray(x.n)&&x.n.length>=6&&x.n.length<=20&&x.n.every(n=>Number.isInteger(n)&&n>=1&&n<=80)&&typeof x.p==='string';
+    GN={l:(Array.isArray(a.ganadores)?a.ganadores:[]).filter(ok).slice(0,2000).map(x=>({j:x.j,f:x.f,monto:x.monto,n:x.n,p:x.p.slice(0,40),
+      m:Number.isInteger(x.mas)?x.mas:null,s:Number.isInteger(x.super)?x.super:null})),c:typeof a.consultado==='string'&&fecha(a.consultado)!==null?a.consultado:''};
+  }catch(e){GN={l:[],c:''}}
+  if(cur==='gan')show('gan');
+}
+function ganV(){
+  if(!GN)return`<h2>Ganadores</h2><p class="note">Cargando ganadores…</p>`;
+  const L=GN.l,lo=L.filter(x=>x.j==='Loto').length,sk=L.length-lo,F=ganF==='Todos'?L:L.filter(x=>x.j===ganF);
+  return `<h2>Ganadores</h2><p class="lead">Premios mayores pagados por Leidsa, el más reciente arriba. ${L.length} ganadores: ${lo} del Loto y ${sk} del Super Kino.</p>
+  <div class="gfil" role="group" aria-label="Filtrar por juego">${['Todos','Loto','Super Kino'].map(k=>`<button type="button" data-gf="${k}" aria-pressed="${k===ganF}">${k}</button>`).join('')}</div>
+  <div class="board">`+(F.length?F.slice(0,ganN).map(x=>`<div class="gr"><div class="gh"><span class="gj${x.j==='Loto'?'':' k'}">${esc(x.j)}</span><b>${rd(x.monto)}</b><span class="d">${esc(x.f)}</span></div>
+  <div class="balls">${x.n.map(n=>ball(n,'s')).join('')}${x.m!==null?`<span class="ball s mas" title="Más">${p2(x.m)}</span>`:''}</div>
+  <span class="sm">${x.s!==null?`Súper Más ${p2(x.s)} · `:''}${esc(x.p)}</span></div>`).join(''):`<div class="gr"><span class="sm">No hay ganadores para mostrar.</span></div>`)+`</div>`+
+  (F.length>ganN?`<button type="button" class="gmas" id="ganMas">Ver ${Math.min(30,F.length-ganN)} más (${F.length-ganN} quedan)</button>`:'')+
+  `<p class="note" style="margin-top:14px">Fuente: Leidsa, página de Ganadores${GN.c?`, consultada el ${esc(GN.c)}`:''}. Vale lo que diga Leidsa. <a style="color:var(--sign);font-weight:700" href="https://www.leidsa.com/winners" target="_blank" rel="noopener noreferrer">Ver en Leidsa ↗</a></p>`;
+}
 // Ayuda (botón ? de la barra): avisos de resultados y cómo jugar el Loto
 function ayudaV(){
   return `<h2>Avisos de resultados</h2>`+(PUEDE_AVISAR?avisosV():
@@ -444,7 +482,7 @@ function guia(){
   <p class="note">Con 1 jugada: 1 en 30 de sacar 3 o más, 1 en 3,838,380 de sacar los 6. Juega solo lo que puedas perder. Prohibido a menores.</p>
   <p class="note">Fuente: portal de Leidsa, 12/12/2026. Vale lo que diga Leidsa. <a style="color:var(--sign);font-weight:700" href="https://www.leidsa.com/play/draw/leidsa-loto" target="_blank" rel="noopener noreferrer">Ver reglas ↗</a></p>`;
 }
-const V={hoy,res,rec,gen:genV,ayuda:ayudaV};
+const V={hoy,res,rec,gen:genV,gan:ganV,ayuda:ayudaV};
 let cur='hoy';try{cur=localStorage.getItem('ljm_tab')||'hoy'}catch(e){}
 if(!V[cur])cur='hoy';
 function show(v){
@@ -457,6 +495,8 @@ function show(v){
   for(const k of['gen','hoy']){const wa=$('waBtn-'+k);if(wa)wa.onclick=()=>compartirWA(k);
     const wt=$('waTel-'+k);if(wt)wt.onkeydown=e=>{if(e.key==='Enter')compartirWA(k)};
     const wp=$('waPais-'+k);if(wp)wp.onchange=()=>{waPais=wp.value;const v=$('waPaisV-'+k);if(v)v.textContent=paisCorto();if(wt)wt.placeholder=waPais==='DO'?'809 555 1234':'Número'}}
+  document.querySelectorAll('[data-gf]').forEach(b=>b.onclick=()=>{ganF=b.dataset.gf;ganN=30;show('gan')});
+  const gm=$('ganMas');if(gm)gm.onclick=()=>{ganN+=30;show('gan')};
   const av=$('activarAv');if(av)av.onclick=activarAvisos;
   const pv=$('probarAv');if(pv)pv.onclick=()=>pedirAviso('probar');
   const dv=$('desactAv');if(dv)dv.onclick=desactivarAvisos;
@@ -500,7 +540,7 @@ async function cargar(){
     if(!S){aviso='No se pudieron cargar los datos ahora mismo.';$('sub').textContent='sin conexión'}
   }finally{clearTimeout(timer);show(cur)}
 }
-cargar();cargarHistorial();
+cargar();cargarHistorial();cargarGanadores();
 // Al volver a la app: refresca la cuenta regresiva y, si pasó más de 1 hora, los datos
 let ultimaCarga=Date.now();
 document.addEventListener('visibilitychange',()=>{if(document.hidden)return;
