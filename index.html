@@ -133,7 +133,9 @@ h2{font:400 21px/1.15 Bungee,Rubik,sans-serif;margin:6px 0 12px;color:var(--onwa
 .share label{display:block;font:700 13.5px Rubik,sans-serif;margin-bottom:6px}
 .share .fila{display:flex;gap:8px;flex-wrap:wrap}
 .share .tel{flex:1 1 240px;display:flex;min-height:46px;border:2px solid var(--sign);border-radius:23px;background:var(--paper);overflow:hidden}
-.share select{flex:none;width:98px;border:0;border-right:2px solid #0002;background:#FFC72C33;color:var(--ink);font:700 15px Rubik,sans-serif;padding:0 4px 0 12px;cursor:pointer;text-overflow:clip}
+.share .pais{position:relative;flex:none;display:flex;align-items:center;gap:4px;padding:0 10px 0 14px;border-right:2px solid #0002;background:#FFC72C33;color:var(--ink);font:700 15px Rubik,sans-serif;white-space:nowrap}
+.share .pais::after{content:'';width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg) translate(-2px,-2px);margin-left:4px;opacity:.6}
+.share .pais select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px;border:0}
 .share input{flex:1 1 auto;width:100%;border:0;background:none;padding:0 14px 0 10px;font:700 16px 'Space Mono',monospace;color:var(--ink)}
 .share .tel:focus-within{outline:3px solid #fff8;outline-offset:1px}
 .share button{flex:1 1 200px;min-height:46px;border:0;border-radius:23px;background:#1FA855;color:#fff;font:700 15px Rubik,sans-serif;cursor:pointer;box-shadow:0 3px 0 #11733a;display:inline-flex;align-items:center;justify-content:center;gap:8px}
@@ -359,6 +361,7 @@ function generar(){
 const PAISES='DO|1|República Dominicana;US|1|Estados Unidos;PR|1|Puerto Rico;CA|1|Canadá;ES|34|España;MX|52|México;CO|57|Colombia;VE|58|Venezuela;HT|509|Haití;CU|53|Cuba;AF|93|Afganistán;AL|355|Albania;DE|49|Alemania;AD|376|Andorra;AO|244|Angola;AG|1|Antigua y Barbuda;SA|966|Arabia Saudita;DZ|213|Argelia;AR|54|Argentina;AM|374|Armenia;AW|297|Aruba;AU|61|Australia;AT|43|Austria;AZ|994|Azerbaiyán;BS|1|Bahamas;BD|880|Bangladés;BB|1|Barbados;BH|973|Baréin;BE|32|Bélgica;BZ|501|Belice;BJ|229|Benín;BY|375|Bielorrusia;BO|591|Bolivia;BA|387|Bosnia y Herzegovina;BW|267|Botsuana;BR|55|Brasil;BG|359|Bulgaria;BF|226|Burkina Faso;CV|238|Cabo Verde;KH|855|Camboya;CM|237|Camerún;QA|974|Catar;TD|235|Chad;CL|56|Chile;CN|86|China;CY|357|Chipre;KR|82|Corea del Sur;CI|225|Costa de Marfil;CR|506|Costa Rica;HR|385|Croacia;CW|599|Curazao;DK|45|Dinamarca;DM|1|Dominica;EC|593|Ecuador;EG|20|Egipto;SV|503|El Salvador;AE|971|Emiratos Árabes Unidos;SK|421|Eslovaquia;SI|386|Eslovenia;EE|372|Estonia;ET|251|Etiopía;PH|63|Filipinas;FI|358|Finlandia;FR|33|Francia;GA|241|Gabón;GE|995|Georgia;GH|233|Ghana;GD|1|Granada;GR|30|Grecia;GP|590|Guadalupe;GT|502|Guatemala;GF|594|Guayana Francesa;GN|224|Guinea;GQ|240|Guinea Ecuatorial;GY|592|Guyana;HN|504|Honduras;HK|852|Hong Kong;HU|36|Hungría;IN|91|India;ID|62|Indonesia;IQ|964|Irak;IE|353|Irlanda;IS|354|Islandia;KY|1|Islas Caimán;VG|1|Islas Vírgenes Británicas;VI|1|Islas Vírgenes de EE. UU.;IL|972|Israel;IT|39|Italia;JM|1|Jamaica;JP|81|Japón;JO|962|Jordania;KZ|7|Kazajistán;KE|254|Kenia;KW|965|Kuwait;LV|371|Letonia;LB|961|Líbano;LY|218|Libia;LI|423|Liechtenstein;LT|370|Lituania;LU|352|Luxemburgo;MK|389|Macedonia del Norte;MY|60|Malasia;MT|356|Malta;MA|212|Marruecos;MQ|596|Martinica;MD|373|Moldavia;MC|377|Mónaco;ME|382|Montenegro;NI|505|Nicaragua;NG|234|Nigeria;NO|47|Noruega;NZ|64|Nueva Zelanda;NL|31|Países Bajos;PK|92|Pakistán;PA|507|Panamá;PY|595|Paraguay;PE|51|Perú;PL|48|Polonia;PT|351|Portugal;GB|44|Reino Unido;CZ|420|República Checa;RO|40|Rumania;RU|7|Rusia;KN|1|San Cristóbal y Nieves;SX|1|San Martín;VC|1|San Vicente y las Granadinas;LC|1|Santa Lucía;SN|221|Senegal;RS|381|Serbia;SG|65|Singapur;ZA|27|Sudáfrica;SE|46|Suecia;CH|41|Suiza;SR|597|Surinam;TH|66|Tailandia;TW|886|Taiwán;TT|1|Trinidad y Tobago;TN|216|Túnez;TC|1|Turcas y Caicos;TR|90|Turquía;UA|380|Ucrania;UY|598|Uruguay;VN|84|Vietnam'.split(';').map(x=>{const[c,d,n]=x.split('|');return{c,d,n}});
 const bandera=c=>String.fromCodePoint(...[...c].map(x=>127397+x.charCodeAt(0)));
 let waPais='DO'; // solo mientras la página está abierta; no se guarda
+const paisCorto=()=>{const p=PAISES.find(x=>x.c===waPais)||PAISES[0];return`${bandera(p.c)} +${p.d}`};
 const paisOpts=()=>PAISES.map((p,i)=>(i===10?'<option disabled>──────────</option>':'')+`<option value="${p.c}"${p.c===waPais?' selected':''}>${bandera(p.c)} +${p.d} ${esc(p.n)}</option>`).join('');
 // Arma el número para WhatsApp: código del país + número, sin espacios ni ceros iniciales. Con "+" delante se toma tal cual.
 function numeroWA(k){
@@ -370,7 +373,7 @@ function numeroWA(k){
   return d+n.replace(/^0+/,'');
 }
 const shareBox=k=>`<div class="share"><label for="waTel-${k}">Compartir por WhatsApp</label><div class="fila">
-   <div class="tel"><select id="waPais-${k}" aria-label="Código del país">${paisOpts()}</select>
+   <div class="tel"><label class="pais"><span id="waPaisV-${k}">${paisCorto()}</span><select id="waPais-${k}" aria-label="Código del país">${paisOpts()}</select></label>
    <input id="waTel-${k}" type="tel" inputmode="tel" autocomplete="off" placeholder="${waPais==='DO'?'809 555 1234':'Número'}" aria-label="Número de WhatsApp (opcional)"></div>
    <button id="waBtn-${k}" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3z"/></svg> Compartir</button></div>
    <small>Escoge el país y escribe el número, o déjalo vacío para escoger el contacto en WhatsApp. No se guarda.</small></div>`;
@@ -430,7 +433,7 @@ function show(v){
   const g=$('go');if(g)g.onclick=generar;
   for(const k of['gen','hoy']){const wa=$('waBtn-'+k);if(wa)wa.onclick=()=>compartirWA(k);
     const wt=$('waTel-'+k);if(wt)wt.onkeydown=e=>{if(e.key==='Enter')compartirWA(k)};
-    const wp=$('waPais-'+k);if(wp)wp.onchange=()=>{waPais=wp.value;if(wt)wt.placeholder=waPais==='DO'?'809 555 1234':'Número'}}
+    const wp=$('waPais-'+k);if(wp)wp.onchange=()=>{waPais=wp.value;const v=$('waPaisV-'+k);if(v)v.textContent=paisCorto();if(wt)wt.placeholder=waPais==='DO'?'809 555 1234':'Número'}}
   const av=$('activarAv');if(av)av.onclick=activarAvisos;
   const pv=$('probarAv');if(pv)pv.onclick=()=>pedirAviso('probar');
   const dv=$('desactAv');if(dv)dv.onclick=desactivarAvisos;
