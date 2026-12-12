@@ -476,10 +476,10 @@ function ganV(){
     return`<div class="gr"><div class="gh">${cab}<span class="d">${esc(d.f)}</span></div>
   <div class="balls">${d.n.map(n=>ball(n,'s')).join('')}${m!==null?`<span class="ball s mas" title="Más">${p2(m)}</span>`:''}</div>${pie}</div>`;
   };
-  const pg=np>1?`<nav class="pag" aria-label="Páginas">`+
+  const pg=np>1?`<div class="pag" role="navigation" aria-label="Páginas">`+
     `<button type="button" data-gp="${ganP-1}" ${ganP===1?'disabled':''} aria-label="Página anterior">‹</button>`+
     paginas(np,ganP).map(x=>x?`<button type="button" data-gp="${x}" ${x===ganP?'class="on" aria-current="page"':''}>${x}</button>`:`<span>…</span>`).join('')+
-    `<button type="button" data-gp="${ganP+1}" ${ganP===np?'disabled':''} aria-label="Página siguiente">›</button></nav>`:'';
+    `<button type="button" data-gp="${ganP+1}" ${ganP===np?'disabled':''} aria-label="Página siguiente">›</button></div>`:'';
   const fi=Number.isFinite(ini)?new Date(ini):null,fis=fi?`${p2(fi.getUTCDate())}/${p2(fi.getUTCMonth()+1)}/${fi.getUTCFullYear()}`:'';
   return `<h2>Histórico</h2><p class="lead">Cada sorteo del Loto, el más reciente arriba: lo que se ganó o si quedó acumulado. ${L.length} sorteos, ${con} con ganador.</p>
   <div class="board">`+(F.length?F.map(fila).join(''):`<div class="gr"><span class="sm">No hay sorteos para mostrar.</span></div>`)+`</div>`+pg+
