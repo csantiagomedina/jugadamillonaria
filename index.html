@@ -121,6 +121,16 @@ h2{font:400 21px/1.15 Bungee,Rubik,sans-serif;margin:6px 0 12px;color:var(--onwa
 .avisos button+button{margin-left:-2px}
 .avisos button{border:0;border-radius:18px;background:var(--sign);color:#1A1A1A;font:700 13.5px Rubik,sans-serif;padding:8px 14px;cursor:pointer;min-height:36px}
 .warn{background:#0003;border-radius:8px;padding:8px 12px;font-size:13.5px;margin-bottom:12px}
+/* cómo jugar */
+.guia{background:var(--paper);color:var(--ink);border:4px solid var(--sign);border-radius:10px;padding:12px 14px;margin-bottom:14px;box-shadow:0 4px 0 #0003;max-width:620px}
+.guia h3{font:400 15px/1.2 Bungee,Rubik,sans-serif;color:var(--red);margin:0 0 8px}
+.guia .mut{color:var(--mut);font-size:13px;margin:8px 0 0;line-height:1.45}
+.pasos{margin:0;padding-left:20px}.pasos li{margin:4px 0;font-size:14.5px;line-height:1.4}.pasos li::marker{font-weight:700;color:var(--red)}
+.premios{width:100%;border-collapse:collapse;font-size:13.5px}
+.premios th{font:700 12px Rubik,sans-serif;color:var(--mut);text-align:left;padding:0 4px 6px}
+.premios td{padding:6px 4px;border-top:2px dashed #0002;vertical-align:top}
+.premios td:first-child{font-weight:700}
+.premios .w{color:var(--ok);font-weight:700}
 /* Android: sin agrandado automático de texto y nada que se corte en pantallas estrechas */
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{overflow-wrap:break-word}
@@ -323,8 +333,25 @@ function genV(){
    `<div class="chk">${checks.map(c=>`<span>✓ ${c}</span>`).join('')}</div>`)).join('')+`</div>`+
   `<p class="note">Sin números en común entre las dos. Estas no se guardan: las oficiales están en la pestaña Jugadas.</p>`:
   `<p class="note">Usa los mismos filtros que la tarea automática, con los 5 sorteos más recientes (último: ${esc(S.sorteos[0].f)}). Terminaciones menos vistas: ${ctx().cold.join(', ')}.</p>`)+
-  `<p class="note">Todas las combinaciones tienen la misma probabilidad: 1 en 3,838,380 para los 6. Los filtros no la aumentan. Juega con responsabilidad.</p>`+
+  `<p class="note">Todas las combinaciones tienen la misma probabilidad: 1 en 3,838,380 para los 6. Los filtros no la aumentan. Juega con responsabilidad.</p>`+guia()+
   (PUEDE_AVISAR?`<h2 style="margin-top:22px">Avisos de resultados</h2>${avisosV()}`:'');
+}
+// Cómo jugar: reglas del portal de Leidsa (página del Loto), consultado el 12/12/2026
+function guia(){
+  return `<h2 style="margin-top:26px">Cómo jugar el Loto</h2>
+  <div class="guia"><ol class="pasos">
+   <li>Elige Loto, Loto Más o Súper Más.</li>
+   <li>Escoge 6 números del 1 al 40, o selección automática. Más y Súper Más llevan bolas extra.</li>
+   <li>Confirma. Sorteos: miércoles y sábados, 8:55 PM.</li>
+  </ol></div>
+  <div class="guia"><h3>¿Desde cuántos aciertos ganas?</h3>
+   <table class="premios"><thead><tr><th>Juego</th><th>Precio</th><th>Ganas desde</th><th>Premio mayor</th></tr></thead><tbody>
+   <tr><td>Loto</td><td>RD$50</td><td class="w">3</td><td>6</td></tr>
+   <tr><td>Loto Más</td><td>RD$100</td><td class="w">3</td><td>6 + Más</td></tr>
+   <tr><td>Súper Más</td><td>RD$200</td><td class="w">0 + Más + Súper</td><td>6 + Más + Súper</td></tr></tbody></table>
+   <p class="mut">Súper Más paga aunque no aciertes del Loto si sacas las dos bolas extra. Premios menores se cobran en puntos de venta; cualquier monto, en oficinas de Leidsa.</p></div>
+  <p class="note">Con 1 jugada: 1 en 30 de sacar 3 o más, 1 en 3,838,380 de sacar los 6. Juega solo lo que puedas perder. Prohibido a menores.</p>
+  <p class="note">Fuente: portal de Leidsa, 12/12/2026. Vale lo que diga Leidsa. <a style="color:var(--sign);font-weight:700" href="https://www.leidsa.com/play/draw/leidsa-loto" target="_blank" rel="noopener noreferrer">Ver reglas ↗</a></p>`;
 }
 const V={hoy,res,rec,gen:genV};
 let cur='hoy';try{cur=localStorage.getItem('ljm_tab')||'hoy'}catch(e){}
