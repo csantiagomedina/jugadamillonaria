@@ -37,8 +37,16 @@ def main():
     with sync_playwright() as p:
         nav = p.chromium.launch()
         page = nav.new_page(locale="en-US", timezone_id="America/Santo_Domingo")
-        page.goto(BASE + "/results", wait_until="networkidle", timeout=60000)
-        enlace = page.locator("a[href^='/results/Leidsa/Loto/']").first.get_attribute("href")
+        r = page.goto(BASE + "/results", wait_until="networkidle", timeout=60000)
+        loto = page.locator("a[href^='/results/Leidsa/Loto/']")
+        try:
+            loto.first.wait_for(timeout=30000)
+        except Exception:
+            # Diagnóstico: qué devolvió leidsa.com (bloqueo, verificación, página vacía…)
+            print(f"ERROR: no aparece el Loto en /results. HTTP {r.status if r else '—'}, título: {page.title()!r}", file=sys.stderr)
+            print("Texto de la página: " + page.locator("body").inner_text()[:600].replace("\n", " | "), file=sys.stderr)
+            sys.exit(1)
+        enlace = loto.first.get_attribute("href")
         page.goto(BASE + enlace, wait_until="networkidle", timeout=60000)
         sel = page.locator("main select").first
         sel.wait_for(timeout=30000)
