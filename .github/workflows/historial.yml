@@ -4,11 +4,12 @@
 # Solo usa el GITHUB_TOKEN del propio repositorio.
 name: Histórico del Loto
 
+# Horario automático APAGADO por ahora: leidsa.com responde 403 (verificación anti-bots de
+# Cloudflare) a los servidores de GitHub, así que cada corrida fallaría. Para encenderlo,
+# quita el # de las 3 líneas de abajo (02:15 y 04:15 UTC jue/dom = 10:15 PM y 12:15 AM RD).
 on:
-  schedule:
-    # Hora UTC. 02:15 y 04:15 UTC del jueves y domingo = 10:15 PM y 12:15 AM en RD;
-    # 12:15 UTC = 8:15 AM en RD, por si el resultado salió tarde.
-    - cron: "15 2,4,12 * * 4,0"
+  # schedule:
+  #   - cron: "15 2,4,12 * * 4,0"
   workflow_dispatch:
     inputs:
       todo:
@@ -37,9 +38,17 @@ jobs:
           pip install playwright==1.49.1
           python -m playwright install --with-deps chromium
       - name: Leer resultados de leidsa.com
+        id: leidsa
+        continue-on-error: true
         run: python scripts/leidsa_loto.py ${{ inputs.todo && '--todo' || '' }} > /tmp/leidsa.json
       - name: Actualizar histórico
-        run: python scripts/actualizar_historial.py /tmp/leidsa.json
+        run: |
+          if [ "${{ steps.leidsa.outcome }}" = success ]; then
+            python scripts/actualizar_historial.py /tmp/leidsa.json
+          else
+            echo "::warning::No se pudo leer leidsa.com; solo se copian las jugadas del sistema de datos.json"
+            python scripts/actualizar_historial.py
+          fi
       - name: Guardar cambios
         run: |
           if git diff --quiet -- data/historial; then echo "Sin cambios"; exit 0; fi
