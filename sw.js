@@ -1,7 +1,7 @@
 // Service worker de La Jugada Millonaria: abre sin conexión y permite instalarla como app.
 // Cambia VERSION cuando cambie index.html para que los teléfonos tomen la versión nueva.
-const VERSION = 'ljm-v19';
-const BASE = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
+const VERSION = 'ljm-v20';
+const BASE = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'notif-icon-192.png', 'badge-96.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(BASE)).then(() => self.skipWaiting()));
@@ -116,7 +116,9 @@ async function revisar(forzar) {
   if (!a) return 'nada';
   if (!forzar && (await leerMarca()) === a.f) return 'ya avisado';
   await self.registration.showNotification(a.titulo, {
-    body: a.cuerpo, icon: 'icon-192.png', badge: 'icon-192.png', tag: 'resultado-' + a.f,
+    // icon: bola a color, redonda. badge: silueta blanca sobre transparente (Android la usa en la barra).
+    body: a.cuerpo, icon: new URL('notif-icon-192.png', self.registration.scope).href,
+    badge: new URL('badge-96.png', self.registration.scope).href, lang: 'es', tag: 'resultado-' + a.f,
     renotify: true, data: { url: './' }
   });
   await guardarMarca(a.f);
