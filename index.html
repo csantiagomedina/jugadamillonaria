@@ -81,6 +81,7 @@ h2{font:400 21px/1.15 Bungee,Rubik,sans-serif;margin:6px 0 12px;color:var(--onwa
 .result .rh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
 .result .rh b{font:400 17px Bungee,sans-serif;color:var(--red)}
 .result .rh span{font-size:13px;color:var(--mut)}
+.gwin{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:14px}.gwin b{color:var(--red)}.gwin svg{width:22px;height:22px;flex:none;fill:none;stroke:var(--red);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .rp{display:grid;grid-template-columns:1fr auto;gap:6px 10px;align-items:center;padding:10px 0 2px;border-top:2px dashed #0002;margin-top:10px}
 .rp .nm{font:700 14px Rubik,sans-serif}
 .verd{font:400 14px Bungee,sans-serif;padding:4px 10px;border-radius:12px;white-space:nowrap;background:#0001;color:var(--mut)}
@@ -312,6 +313,18 @@ function resultado(){
    :`<p class="note" style="color:var(--mut);margin:10px 0 0">No jugaste en este sorteo.</p>`)+
   `<a class="oficial" href="${nro?'https://www.leidsa.com/results/Leidsa/Loto/1_'+nro:'https://www.leidsa.com/results'}" target="_blank" rel="noopener noreferrer">Ver sorteo oficial en leidsa.com ↗</a></div>`;
 }
+// Último ganador del premio mayor (data/ganadores): se calcula de los datos, el de fecha más reciente.
+function ultimoGanador(){
+  if(!GN||!GN.l.length)return'';
+  const t=Math.max(...GN.l.map(w=>fecha(w.f))),g=GN.l.filter(w=>fecha(w.f)===t).sort((a,b)=>b.monto-a.monto),w=g[0];
+  const k=n=>[...n].sort((a,b)=>a-b).join('-'),d=[...S.sorteos,...HC.sorteos].find(x=>k(x.n)===k(w.n))||{};
+  const m=w.m!==null?w.m:Number.isInteger(d.m)?d.m:null,su=w.s!==null?w.s:Number.isInteger(d.s)?d.s:null;
+  const f=d.f||w.f,dia=DIAS[DSEM[new Date(fecha(f)).getUTCDay()]]||'';
+  return `<h2>Último ganador</h2><div class="result ganu"><div class="rh"><b>Sorteo ${esc(dia)} ${esc(f)}</b><span>${m!==null?`Más ${p2(m)}`:''}${su!==null?`${m!==null?' · ':''}Súper Más ${p2(su)}`:''}</span></div>
+  <div class="balls" style="margin-top:10px">${[...w.n].sort((a,b)=>a-b).map(n=>ball(n)).join('')}${m!==null?mas(m):''}</div>`+
+  g.map(x=>`<div class="gwin"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4"/><path d="M12 13v4M8.5 20h7M10 17h4v3h-4z"/></svg><span><b>Ganó ${rd(x.monto)}</b> · ${tipo(x)} · ${esc(x.p)}</span></div>`).join('')+
+  `<a class="oficial" href="https://www.leidsa.com/winners" target="_blank" rel="noopener noreferrer">Ver ganadores en leidsa.com ↗</a></div>`;
+}
 function pozo(){
   const a=S.acumulado;if(!a||!(a.loto||a.mas||a.super))return'';
   const r=(k,v)=>v?`<div class="pz"><span>${k}</span><b>${esc(v)}</b></div>`:'';
@@ -324,7 +337,7 @@ function hoy(){
   <h2>Tus jugadas</h2>`+(P.jugadas.length?P.jugadas.map((p,i)=>ticket(p.t,i,p.n,p.m)).join('')+shareBox('hoy'):`<p class="note">Las jugadas del próximo sorteo aún no están listas.</p>`)+
   `<p class="note">La balota roja es la Loto Más (1–12). Las dos jugadas no comparten números: así la probabilidad de que alguna saque 3+ aciertos es 6.7%, el máximo con 2 jugadas.</p>`+
   `<p class="legal" role="note"><b>18+</b><span>Aviso: estas jugadas son sugerencias para entretenimiento y no garantizan premios. Esta app no tiene relación con Leidsa. Solo para mayores de 18 años; juega con responsabilidad.</span></p>`;
-  const r=`<h2>${live?'¡Salió el sorteo!':'Último sorteo'}</h2>${resultado()}`;
+  const r=`<h2>${live?'¡Salió el sorteo!':'Último sorteo'}</h2>${resultado()}`+ultimoGanador();
   return `<div class="cols"><div>${top}</div><div>${r}</div></div>`;
 }
 function rec(){
@@ -379,7 +392,7 @@ async function cargarHistorial(){
     HC={sorteos:(Array.isArray(a.sorteos)?a.sorteos:[]).filter(ok6).map(x=>({f:x.f,n:[...x.n].sort((p,q)=>p-q),
           m:Number.isInteger(x.m)&&x.m>=1&&x.m<=12?x.m:null,s:Number.isInteger(x.s)&&x.s>=1&&x.s<=15?x.s:null})).slice(0,5000),
         jugadas:(Array.isArray(b.jugadas)?b.jugadas:[]).filter(ok6).map(x=>({f:x.f,n:[...x.n].sort((p,q)=>p-q)})).slice(0,5000)};
-    if(cur==='gen'||cur==='gan')show(cur);
+    if(cur==='gen'||cur==='gan'||(cur==='hoy'&&GN))show(cur);
   }catch(e){}
 }
 let gen=null;
@@ -444,7 +457,7 @@ async function cargarGanadores(){
     GN={l:(Array.isArray(a.ganadores)?a.ganadores:[]).filter(ok).slice(0,2000).map(x=>({j:x.j,f:x.f,monto:x.monto,n:x.n,p:x.p.slice(0,40),
       m:Number.isInteger(x.mas)?x.mas:null,s:Number.isInteger(x.super)?x.super:null})),c:typeof a.consultado==='string'&&fecha(a.consultado)!==null?a.consultado:''};
   }catch(e){GN={l:[],c:''}}
-  if(cur==='gan')show('gan');
+  if(cur==='gan'||cur==='hoy')show(cur);
 }
 // Todos los sorteos del histórico, el más reciente arriba: con ganador (lista de Leidsa) o acumulado.
 // Un ganador se une a su sorteo por sus 6 números (no hay dos sorteos con los mismos 6).
