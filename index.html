@@ -374,7 +374,7 @@ function ultimoGanador(){
   g.map(x=>`<div class="gwin"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4"/><path d="M12 13v4M8.5 20h7M10 17h4v3h-4z"/></svg><span><b>Ganó ${rd(x.monto)}</b> · ${tipo(x)} · ${esc(x.p)}</span></div>`).join('')+
   `<a class="oficial" href="https://www.leidsa.com/winners" target="_blank" rel="noopener noreferrer">Ver ganadores en leidsa.com ↗</a></div>`;
 }
-// Acumulado del próximo sorteo, leído de leidsa.com (data/acumulado/loto.json). Se oculta cuando ya pasó ese sorteo.
+// Acumulado del próximo sorteo, leído de leidsa.com (data/acumulado/loto.json). Siempre visible; si ese sorteo ya pasó, dice "Acumulado al" hasta que se lea el nuevo.
 let AC=null;
 const mill=n=>{const m=n/1e6;return (Number.isInteger(m)?m:+m.toFixed(1)).toLocaleString('en-US')};
 async function cargarAcumulado(){
@@ -386,9 +386,11 @@ async function cargarAcumulado(){
   if(cur==='hoy')show(cur);
 }
 function acumulado(){
-  if(!AC||!(Date.now()<drawTime(AC.sorteo)))return'';
+  if(!AC)return'';
+  // Regla: el acumulado siempre se ve; solo cambia (se reinicia) cuando Leidsa publica uno nuevo tras un ganador.
+  const viejo=!(Date.now()<drawTime(AC.sorteo));
   const p=[AC.loto&&`Loto ${mill(AC.loto)}`,AC.mas&&`Más ${mill(AC.mas)}`,AC.super&&`Súper Más ${mill(AC.super)}`].filter(Boolean).join(' + ');
-  return `<div class="acu" role="status"><div class="ah"><span class="at">Acumulado · sorteo ${esc(AC.sorteo.slice(0,5))}</span><b class="am">RD$ ${mill(AC.total)} millones</b></div>${p?`<div class="ad">${p} millones</div>`:''}</div>`;
+  return `<div class="acu" role="status"><div class="ah"><span class="at">${viejo?'Acumulado al':'Acumulado · sorteo'} ${esc(AC.sorteo.slice(0,5))}</span><b class="am">RD$ ${mill(AC.total)} millones</b></div>${p?`<div class="ad">${p} millones</div>`:''}</div>`;
 }
 function pozo(){
   const a=S.acumulado;if(!a||!(a.loto||a.mas||a.super))return'';
