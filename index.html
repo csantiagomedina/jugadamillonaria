@@ -54,11 +54,18 @@ h2{font:400 21px/1.15 Bungee,Rubik,sans-serif;margin:6px 0 12px;color:var(--onwa
 @keyframes spin{to{transform:rotate(360deg)}}
 .cd{font:400 clamp(28px,8vw,38px)/1 Bungee,sans-serif;color:var(--sign);white-space:nowrap}
 .cdl{font-size:13.5px;color:var(--onwall2);margin-top:6px}
-.hora{display:inline-flex;flex-wrap:wrap;gap:2px 8px;align-items:center;margin-top:10px;background:var(--red);color:#fff;font:700 13.5px Rubik,sans-serif;padding:5px 11px;border-radius:14px}
+.hora{display:inline-flex;flex-wrap:nowrap;white-space:nowrap;gap:7px;align-items:center;margin-top:10px;background:var(--red);color:#fff;font:700 13.5px Rubik,sans-serif;padding:4px 12px;border-radius:999px}
 .hora b{font:400 15px Bungee,sans-serif;color:var(--sign)}
 /* cuenta regresiva, texto y hora del sorteo alineados a la derecha (celular y computadora) */
 .cdw{text-align:right;min-width:0}
 .cdw .hora{justify-content:flex-end}
+/* píldora del sorteo en una sola línea: el texto se acorta según el ancho disponible */
+.cdw{container-type:inline-size}
+.hora .hd2,.hora .hd3{display:none}
+.hora>*{flex-shrink:0}
+@container (max-width:251.98px){.hora .hd1{display:none}.hora .hd2{display:inline}}
+@container (max-width:211.98px){.hora .hd2{display:none}.hora .hd3{display:inline}.hora{gap:6px;padding:4px 10px}}
+@container (max-width:155.98px){.hora{font-size:11.5px;gap:5px;padding:3px 8px}.hora b{font-size:12.5px}}
 /* ticket de papel térmico */
 .tk{background:var(--paper);color:var(--ink);padding:20px 16px;margin-bottom:14px;font-family:'Space Mono',monospace;
  -webkit-mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) bottom/14px 51% repeat-x,conic-gradient(from 135deg at top,#0000,#000 1deg 89deg,#0000 90deg) top/14px 51% repeat-x;
@@ -99,11 +106,11 @@ h2{font:400 21px/1.15 Bungee,Rubik,sans-serif;margin:6px 0 12px;color:var(--onwa
 .live .ball:not(.off){animation:glow 1.1s ease-in-out infinite}
 .live .verd{animation:blink 1s steps(2,start) infinite}
 .live .verd.win{animation:blink .6s steps(2,start) infinite}
-.acu{text-align:center;background:var(--sign);color:#1A1A1A;border:2px solid var(--red);border-radius:8px;padding:4px 10px 5px;margin:0 0 12px;box-shadow:0 3px 0 #0003}
-.acu .ah{display:flex;justify-content:center;align-items:baseline;flex-wrap:wrap;gap:0 8px}
-.acu .at{font:400 11px Bungee,sans-serif;color:var(--red);letter-spacing:.3px}
-.acu .am{display:inline-block;white-space:nowrap;font:400 clamp(16px,4.8vw,19px)/1.2 Bungee,sans-serif;color:var(--red);animation:acu 1.4s ease-in-out infinite}
-.acu .ad{font:500 11px Rubik,sans-serif;color:#1A1A1Acc}
+.acu{text-align:center;background:var(--sign);color:#1A1A1A;border:2px solid var(--red);border-radius:18px;padding:3px 12px 4px;margin:0 0 10px;box-shadow:0 2px 0 #0003}
+.acu .ah{display:flex;justify-content:center;align-items:baseline;flex-wrap:wrap;gap:0 6px;line-height:1.15}
+.acu .at{font:400 10px Bungee,sans-serif;color:var(--red);letter-spacing:.2px}
+.acu .am{display:inline-block;white-space:nowrap;font:400 clamp(15px,4.4vw,18px)/1.15 Bungee,sans-serif;color:var(--red);animation:acu 1.4s ease-in-out infinite}
+.acu .ad{font:500 10.5px/1.25 Rubik,sans-serif;color:#1A1A1Acc}
 @keyframes acu{50%{opacity:.35;transform:scale(1.04)}}
 @keyframes blink{to{visibility:hidden}}
 @keyframes glow{50%{transform:scale(1.08);box-shadow:inset 0 0 0 5px var(--c),0 0 0 4px var(--sign)}}
@@ -401,7 +408,7 @@ function pozo(){
 function hoy(){
   const P=S.proximo,[c,l]=cdText(),live=Date.now()-drawTime((S.sorteos[0]||{}).f)<48*36e5;
   const top=`<div class="g-cab">`+pozo()+`<div class="drum">${drum()}<div class="cdw"><div class="cd" id="cd">${c}</div><div class="cdl" id="cdl">${l}</div>
-  ${P.f?`<div class="hora">Sorteo ${esc(DIAS[P.d]||P.d)} ${esc(P.f.slice(0,5))} <b>8:55 PM</b></div>`:''}</div></div>
+  ${P.f?`<div class="hora"><span>${(()=>{const d=String(DIAS[P.d]||P.d),c=d.slice(0,3);return `<span class="hd1">Sorteo ${esc(d)}</span><span class="hd2">Sorteo ${esc(c)}</span><span class="hd3">${esc(c.charAt(0).toUpperCase()+c.slice(1))}</span>`})()} ${esc(P.f.slice(0,5))}</span><b>8:55 PM</b></div>`:''}</div></div>
   ${acumulado()}</div><div class="g-jug"><h2>Tus jugadas</h2>`+(P.jugadas.length?P.jugadas.map((p,i)=>ticket(p.t,i,p.n,p.m)).join('')+`</div><div class="g-com">`+shareBox('hoy'):`<p class="note">Las jugadas del próximo sorteo aún no están listas.</p></div><div class="g-com">`)+
   `</div><div class="g-av"><p class="note">La balota roja es la Loto Más (1–12). Las dos jugadas no comparten números: así la probabilidad de que alguna saque 3+ aciertos es 6.7%, el máximo con 2 jugadas.</p>`+
   `<p class="legal" role="note"><b>18+</b><span>Aviso: estas jugadas son sugerencias para entretenimiento y no garantizan premios. Esta app no vende jugadas ni boletos y no tiene relación con Leidsa. Solo para mayores de 18 años; juega con responsabilidad.</span></p></div>`;
