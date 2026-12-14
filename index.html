@@ -72,6 +72,11 @@ h2{font:400 21px/1.15 Bungee,Rubik,sans-serif;margin:6px 0 12px;color:var(--onwa
  mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) bottom/14px 51% repeat-x,conic-gradient(from 135deg at top,#0000,#000 1deg 89deg,#0000 90deg) top/14px 51% repeat-x;filter:drop-shadow(0 3px 0 #0003)}
 .th{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;color:var(--mut)}
 .tt{font:700 15px Rubik,sans-serif;margin:2px 0 0;color:var(--ink)}
+.th .tm{font-weight:700;color:var(--ink)}
+/* encabezado del ticket en una sola línea; se achica si la columna es estrecha */
+.tk{container-type:inline-size}
+.th{white-space:nowrap}.th>span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis}.th>span:last-child{flex-shrink:0}
+@container (max-width:309.98px){.th{font-size:11px;letter-spacing:-.2px;gap:6px}}
 .dash{border:0;border-top:2px dashed #0003;margin:12px 0}
 .tf{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;color:var(--mut);flex-wrap:wrap}
 .tf b{color:var(--ink)}
@@ -352,8 +357,7 @@ function cdText(){
   return[`${String(h).padStart(2,'0')}:${p2(mi)}:${p2(se)}`,'para el próximo sorteo'];
 }
 function ticket(t,i,nums,m,foot){
-  return `<div class="tk"><div class="th"><span>BANCA · LOTO LEIDSA</span><span>#0${i+1}</span></div>
-  <div class="tt">Jugada ${i+1} · ${esc(t)}</div><hr class="dash">
+  return `<div class="tk"><div class="th"><span>BANCA · LOTO LEIDSA · <b class="tm">${esc(t)}</b></span><span>#0${i+1}</span></div><hr class="dash">
   <div class="balls">${nums.map(n=>ball(n)).join('')}${m?mas(m):''}</div>${foot?'<hr class="dash">'+foot:''}</div>`;
 }
 // Resultado del último sorteo con tus aciertos; parpadea hasta 2 días después del sorteo
