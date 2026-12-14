@@ -339,7 +339,8 @@ function cdText(){
   const P=S.proximo,ms=drawTime(P.f)-Date.now();
   if(isNaN(ms))return['--','Próximo sorteo sin fecha'];
   if(ms<=0)return['¡Ya se sorteó!','Los aciertos salen mañana en la mañana.'];
-  // HH:MM:SS (horas totales, aunque pasen de 24), se actualiza cada segundo
+  // Más de 24 horas: días que faltan (redondeado hacia arriba). Últimas 24 horas: HH:MM:SS, se actualiza cada segundo
+  if(ms>864e5){const d=Math.ceil(ms/864e5);return[`${d} ${d===1?'día':'días'}`,'para el próximo sorteo']}
   const t=Math.floor(ms/1e3),h=Math.floor(t/3600),mi=Math.floor(t%3600/60),se=t%60;
   return[`${String(h).padStart(2,'0')}:${p2(mi)}:${p2(se)}`,'para el próximo sorteo'];
 }
