@@ -216,7 +216,7 @@ nav button{font-size:clamp(10.5px,3.1vw,12.5px);white-space:nowrap}
  .hoyg .cdl{margin-top:2px}.hoyg .hora{margin-top:6px}
  .hoyg .acu{margin-bottom:8px}
  .hoyg h2{margin:2px 0 8px}
- .hoyg .tk{padding-top:12px;padding-bottom:12px;margin-bottom:10px}
+ .hoyg .tk{padding-top:12px;padding-bottom:18px;margin-bottom:10px}
  .hoyg .tk .dash{margin:9px 0}
 }
 /* celular: barra flotante compacta, más estrecha y baja, con íconos más grandes (estilo Instagram) */
@@ -628,8 +628,22 @@ function show(v){
   const av=$('activarAv');if(av)av.onclick=activarAvisos;
   const pv=$('probarAv');if(pv)pv.onclick=()=>pedirAviso('probar');
   const dv=$('desactAv');if(dv)dv.onclick=desactivarAvisos;
-  if(v==='hoy')tombola();
+  if(v==='hoy'){tombola();notaAbajo()}
 }
+// Celular: la nota de la balota roja empieza justo debajo de la primera pantalla (de WhatsApp hacia arriba se ve todo).
+function notaAbajo(){
+  const av=document.querySelector('.hoyg>.g-av');if(!av)return;
+  av.style.paddingTop='';
+  if(!matchMedia('(max-width:899.98px)').matches)return;
+  const m=document.querySelector('main'),enMain=m&&m.scrollHeight>m.clientHeight+1&&getComputedStyle(m).overflowY!=='visible';
+  const alto=enMain?m.clientHeight:innerHeight,pos=()=>{const r=(av.firstElementChild||av).getBoundingClientRect();return enMain?r.top-m.getBoundingClientRect().top+m.scrollTop:r.top+scrollY};
+  const extra=Math.ceil(alto-pos())+4;
+  if(extra<=0)return;
+  av.style.paddingTop=extra+'px';
+  av.style.paddingTop=Math.max(0,extra+Math.ceil(alto+4-pos()))+'px';
+}
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(cur==='hoy')notaAbajo()});
+{let w=innerWidth;addEventListener('resize',()=>{if(innerWidth!==w){w=innerWidth;if(cur==='hoy')notaAbajo()}})}
 setInterval(()=>{if(S&&cur==='hoy'&&$('cd')&&!document.hidden){const[c,l]=cdText();$('cd').textContent=c;$('cdl').textContent=l}},1000);
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.v));
 // Tocar el nombre en el encabezado lleva al inicio (Jugadas).
