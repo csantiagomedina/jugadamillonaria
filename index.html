@@ -636,14 +636,17 @@ function notaAbajo(){
   av.style.paddingTop='';
   if(!matchMedia('(max-width:899.98px)').matches)return;
   const m=document.querySelector('main'),enMain=m&&m.scrollHeight>m.clientHeight+1&&getComputedStyle(m).overflowY!=='visible';
-  const alto=enMain?m.clientHeight:innerHeight,pos=()=>{const r=(av.firstElementChild||av).getBoundingClientRect();return enMain?r.top-m.getBoundingClientRect().top+m.scrollTop:r.top+scrollY};
+  // alto más grande posible (barra del navegador escondida) + 20 px de margen
+  let lv=0;try{const t=document.createElement('div');t.style.cssText='position:fixed;top:0;left:0;width:1px;height:100lvh;visibility:hidden;pointer-events:none';document.body.appendChild(t);lv=t.getBoundingClientRect().height;t.remove()}catch(e){}
+  const vh=Math.max(innerHeight,lv||0,(window.visualViewport&&visualViewport.height)||0),extraVh=Math.max(0,vh-innerHeight);
+  const alto=(enMain?m.clientHeight:innerHeight)+extraVh+16,pos=()=>{const r=(av.firstElementChild||av).getBoundingClientRect();return enMain?r.top-m.getBoundingClientRect().top+m.scrollTop:r.top+scrollY};
   const extra=Math.ceil(alto-pos())+4;
   if(extra<=0)return;
   av.style.paddingTop=extra+'px';
   av.style.paddingTop=Math.max(0,extra+Math.ceil(alto+4-pos()))+'px';
 }
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(cur==='hoy')notaAbajo()});
-{let w=innerWidth;addEventListener('resize',()=>{if(innerWidth!==w){w=innerWidth;if(cur==='hoy')notaAbajo()}})}
+{let w=innerWidth;addEventListener('resize',()=>{if(innerWidth!==w){w=innerWidth;if(cur==='hoy')notaAbajo()}});addEventListener('orientationchange',()=>setTimeout(()=>{w=innerWidth;if(cur==='hoy')notaAbajo()},300))}
 setInterval(()=>{if(S&&cur==='hoy'&&$('cd')&&!document.hidden){const[c,l]=cdText();$('cd').textContent=c;$('cdl').textContent=l}},1000);
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.v));
 // Tocar el nombre en el encabezado lleva al inicio (Jugadas).
