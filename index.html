@@ -632,18 +632,30 @@ function show(v){
 }
 // Celular: la nota de la balota roja empieza justo debajo de la primera pantalla (de WhatsApp hacia arriba se ve todo).
 function notaAbajo(){
-  const av=document.querySelector('.hoyg>.g-av');if(!av)return;
-  av.style.paddingTop='';
+  const q=s=>document.querySelector('.hoyg>'+s),av=q('.g-av'),jug=q('.g-jug'),com=q('.g-com');if(!av)return;
+  const tks=jug?[...jug.querySelectorAll('.tk')]:[];[av,jug,com].forEach(e=>{if(e)e.style.paddingTop=''});tks.forEach(t=>{t.style.paddingTop='';t.style.paddingBottom=''});
   if(!matchMedia('(max-width:899.98px)').matches)return;
   const m=document.querySelector('main'),enMain=m&&m.scrollHeight>m.clientHeight+1&&getComputedStyle(m).overflowY!=='visible';
   // alto más grande posible (barra del navegador escondida) + 20 px de margen
   let lv=0;try{const t=document.createElement('div');t.style.cssText='position:fixed;top:0;left:0;width:1px;height:100lvh;visibility:hidden;pointer-events:none';document.body.appendChild(t);lv=t.getBoundingClientRect().height;t.remove()}catch(e){}
-  const vh=Math.max(innerHeight,lv||0,(window.visualViewport&&visualViewport.height)||0),extraVh=Math.max(0,vh-innerHeight);
-  const alto=(enMain?m.clientHeight:innerHeight)+extraVh+16,pos=()=>{const r=(av.firstElementChild||av).getBoundingClientRect();return enMain?r.top-m.getBoundingClientRect().top+m.scrollTop:r.top+scrollY};
-  const extra=Math.ceil(alto-pos())+4;
+  const vis=enMain?m.clientHeight:innerHeight,vh=Math.max(innerHeight,lv||0,(window.visualViewport&&visualViewport.height)||0),extraVh=Math.max(0,vh-innerHeight);
+  const alto=vis+extraVh+16,y=el=>{const r=el.getBoundingClientRect();return enMain?r.top-m.getBoundingClientRect().top+m.scrollTop:r.top+scrollY},
+    nota=av.firstElementChild||av,falta=()=>Math.ceil(alto+4-y(nota));
+  let extra=falta();
+  if(extra<=0)return;
+  // primero repartir el espacio sobrante en la primera pantalla (sin pasar el texto de WhatsApp bajo la barra de abajo)
+  const sm=com&&(com.querySelector('.share small')||com);
+  let libre=sm?Math.floor(vis-77-(y(sm)+sm.getBoundingClientRect().height)):0;
+  libre=Math.max(0,Math.min(extra,libre,170));
+  // una parte va dentro de cada jugada (más alta) y el resto en dos aires: sobre "Tus jugadas" y sobre WhatsApp
+  const n=tks.length,t=n?Math.min(40,Math.floor(libre*.2)):0,g=Math.min(36,Math.floor((libre-n*t)/2));
+  tks.forEach(k=>{const c=getComputedStyle(k);k.style.paddingTop=(parseFloat(c.paddingTop)+Math.floor(t/2))+'px';k.style.paddingBottom=(parseFloat(c.paddingBottom)+Math.ceil(t/2))+'px'});
+  if(jug&&g)jug.style.paddingTop=g+'px';
+  if(com&&g)com.style.paddingTop=g+'px';
+  extra=falta();
   if(extra<=0)return;
   av.style.paddingTop=extra+'px';
-  av.style.paddingTop=Math.max(0,extra+Math.ceil(alto+4-pos()))+'px';
+  const d=falta();if(d>0)av.style.paddingTop=(extra+d)+'px';
 }
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(cur==='hoy')notaAbajo()});
 {let w=innerWidth;addEventListener('resize',()=>{if(innerWidth!==w){w=innerWidth;if(cur==='hoy')notaAbajo()}});addEventListener('orientationchange',()=>setTimeout(()=>{w=innerWidth;if(cur==='hoy')notaAbajo()},300))}
