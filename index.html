@@ -417,11 +417,11 @@ function ultimoGanador(){
   if(!GN||!GN.l.length)return'';
   const t=Math.max(...GN.l.map(w=>fecha(w.f))),g=GN.l.filter(w=>fecha(w.f)===t).sort((a,b)=>(b.monto||0)-(a.monto||0)),w=g[0];
   const k=n=>[...n].sort((a,b)=>a-b).join('-'),d=[...S.sorteos,...HC.sorteos].find(x=>k(x.n)===k(w.n))||{};
-  const m=w.m!==null?w.m:Number.isInteger(d.m)?d.m:null,su=w.s!==null?w.s:Number.isInteger(d.s)?d.s:null;
+  const m=w.m,su=w.s; // solo las bolas extra que ganó: un ganador de Loto se ve sin Más ni Súper Más
   const f=d.f||w.f,dia=DIAS[DSEM[new Date(fecha(f)).getUTCDay()]]||'';
   return `<h2>Último ganador</h2><div class="result ganu"><div class="rh"><b>Sorteo ${esc(dia)} ${esc(f)}</b><span>${m!==null?`Más ${p2(m)}`:''}${su!==null?`${m!==null?' · ':''}Súper Más ${p2(su)}`:''}</span></div>
   <div class="balls" style="margin-top:10px">${[...w.n].sort((a,b)=>a-b).map(n=>ball(n)).join('')}${m!==null?mas(m):''}</div>`+
-  g.map(x=>`<div class="gwin"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4"/><path d="M12 13v4M8.5 20h7M10 17h4v3h-4z"/></svg><span><b>${gano(x.monto)}</b> · ${tipo(x)} · ${esc(x.p)}</span></div>`).join('')+
+  g.map(x=>`<div class="gwin"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4"/><path d="M12 13v4M8.5 20h7M10 17h4v3h-4z"/></svg><span><b>${gano(x.monto)}</b> · ${tipo(x)}</span></div>`).join('')+
   `<a class="oficial" href="https://www.leidsa.com/winners" target="_blank" rel="noopener noreferrer">Ver ganadores en leidsa.com ↗</a></div>`;
 }
 // Acumulado del próximo sorteo, leído de leidsa.com (data/acumulado/loto.json). Siempre visible; si ese sorteo ya pasó, dice "Acumulado al" hasta que se lea el nuevo.
