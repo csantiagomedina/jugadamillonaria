@@ -45,8 +45,8 @@ Este archivo lo actualiza la tarea programada "Loto Leidsa: validar sorteo + nue
 
 | Sorteo | Jugada | Números | Más |
 |---|---|---|---|
-| 19/12/2026 | 1 Consecutivos | 08-09-12-21-23-35 | 04 |
-| 19/12/2026 | 2 Expansión | 02-06-17-24-30-33 | 06 |
+| 19/12/2026 | 1 Consecutivos | 03-10-11-22-28-40 | 02 |
+| 19/12/2026 | 2 Expansión | 04-07-13-21-30-37 | 04 |
 
 ## Notas
 
@@ -61,4 +61,4 @@ Este archivo lo actualiza la tarea programada "Loto Leidsa: validar sorteo + nue
 - 12/12/2026: 6 números confirmados en revistamercado.do, elboletoganador.com y nacionalloteria.com. Más 06 y Súper Más 12 según revistamercado.do (elboletoganador.com muestra 06 y 12 con etiquetas ambiguas).
 - 16/12/2026: semilla 415781833
 - 16/12/2026: resultado leído en leidsa.com (sorteo 2120): 08-17-20-28-31-38, Más 01, Súper Más 02. Tras este sorteo el Loto bajó de 40 a 22 millones en leidsa.com (se reinició: hubo ganador del Loto). La página de Ganadores de Leidsa aún no lo lista (18/12/2026).
-- 19/12/2026: semilla 911030441
+- 19/12/2026: semilla 441170949
