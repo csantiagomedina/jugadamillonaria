@@ -54,6 +54,7 @@ h2{font:400 21px/1.15 Bungee,Rubik,sans-serif;margin:6px 0 12px;color:var(--onwa
 @keyframes spin{to{transform:rotate(360deg)}}
 .cd{font:400 clamp(28px,8vw,38px)/1 Bungee,sans-serif;color:var(--sign);white-space:nowrap}
 .cdl{font-size:13.5px;color:var(--onwall2);margin-top:6px}
+.cdd{font-size:.62em;margin-right:.28em;vertical-align:.12em}
 .hora{display:inline-flex;flex-wrap:nowrap;white-space:nowrap;gap:7px;align-items:center;margin-top:10px;background:var(--red);color:#fff;font:700 13.5px Rubik,sans-serif;padding:4px 12px;border-radius:999px}
 .hora b{font:400 15px Bungee,sans-serif;color:var(--sign)}
 /* cuenta regresiva, texto y hora del sorteo alineados a la derecha (celular y computadora) */
@@ -316,8 +317,10 @@ const dec=n=>'b'+(Math.min(3,Math.floor((num(n)-1)/10))+1);
 const ball=(n,c='')=>`<span class="ball ${dec(n)} ${c}">${p2(n)}</span>`;
 const mas=(n,c='')=>`<span class="ball mas ${c}" title="Loto Más">${p2(n)}</span>`;
 const DIAS={'Mié':'miércoles','Sáb':'sábado'};
-// 8:55 p. m. hora de RD (UTC−4) = 00:55 UTC del día siguiente
-const drawTime=f=>{const m=/^(\d{2})\/(\d{2})\/(\d{4})$/.exec(f||'');return m?Date.UTC(+m[3],+m[2]-1,+m[1]+1,0,55):NaN};
+// 9:00 p. m. hora de RD (UTC−4) = 01:00 UTC del día siguiente (hora oficial de Leidsa)
+const drawTime=f=>{const m=/^(\d{2})\/(\d{2})\/(\d{4})$/.exec(f||'');return m?Date.UTC(+m[3],+m[2]-1,+m[1]+1,1,0):NaN};
+// a las 9:30 p. m. (30 min después del sorteo) el contador se reinicia hacia el próximo sorteo
+const RESET=30*6e4;
 const hits=(nums,f)=>{const d=(S.sorteos.find(x=>x.f===f)||{}).n||[];return nums.filter(x=>d.includes(x))};
 
 function drum(){
@@ -358,14 +361,39 @@ function tombola(){
   };
   anim=requestAnimationFrame(step);
 }
+// Próximo sorteo por fecha y hora de RD (miércoles y sábado 9:00 PM, reinicio 9:30 PM), sin esperar a datos.json:
+// cuando llega la hora del sorteo de datos.json, la página pasa sola al siguiente miércoles o sábado.
+const fmtF=d=>`${String(d.getUTCDate()).padStart(2,'0')}/${String(d.getUTCMonth()+1).padStart(2,'0')}/${d.getUTCFullYear()}`;
+function sigSorteo(t){
+  const rd=new Date(t-4*36e5); // fecha de hoy en RD (UTC−4, sin horario de verano)
+  for(let i=0;i<8;i++){const d=new Date(Date.UTC(rd.getUTCFullYear(),rd.getUTCMonth(),rd.getUTCDate()+i));
+    if(d.getUTCDay()===3||d.getUTCDay()===6){const f=fmtF(d);if(drawTime(f)+RESET>t)return f}}
+  return'';
+}
+function objetivo(){
+  const P=S.proximo,now=Date.now(),t=drawTime(P.f);
+  if(P.f&&now<t+RESET)return P;
+  // a las 9:30 PM el contador se reinicia solo hacia el próximo sorteo, haya o no resultado de Leidsa
+  const f=sigSorteo(now);
+  return{f,d:f?DSEM[new Date(fecha(f)).getUTCDay()]:'',jugadas:[],auto:true};
+}
 function cdText(){
-  const P=S.proximo,ms=drawTime(P.f)-Date.now();
+  const P=objetivo(),ms=drawTime(P.f)-Date.now();
   if(isNaN(ms))return['--','Próximo sorteo sin fecha'];
-  if(ms<=0)return['¡Ya se sorteó!','Los aciertos salen mañana en la mañana.'];
-  // Más de 24 horas: días que faltan (redondeado hacia arriba). Últimas 24 horas: HH:MM:SS, se actualiza cada segundo
-  if(ms>864e5){const d=Math.ceil(ms/864e5);return[`${d} ${d===1?'día':'días'}`,'para el próximo sorteo']}
-  const t=Math.floor(ms/1e3),h=Math.floor(t/3600),mi=Math.floor(t%3600/60),se=t%60;
-  return[`${String(h).padStart(2,'0')}:${p2(mi)}:${p2(se)}`,'para el próximo sorteo'];
+  if(ms<=0)return['¡Sorteando!',`sorteo del ${DIAS[P.d]||'día'} en curso`];
+  // Corre cada segundo: días (si faltan 24 h o más) + horas:minutos:segundos
+  const t=Math.floor(ms/1e3),d=Math.floor(t/86400),h=Math.floor(t%86400/3600),mi=Math.floor(t%3600/60),se=t%60;
+  return[`${d?`<span class="cdd">${d}d</span>`:''}${String(h).padStart(2,'0')}:${p2(mi)}:${p2(se)}`,`para el sorteo del ${DIAS[P.d]||'próximo sorteo'}`];
+}
+let cdF='',cdCarga=0;
+function tic(){
+  if(!S||cur!=='hoy'||!$('cd'))return;
+  const o=objetivo();
+  // cambió el sorteo de turno: vuelve a dibujar y busca datos nuevos; si faltan, los vuelve a buscar cada 10 min
+  if(cdF&&o.f!==cdF){cdF=o.f;cdCarga=Date.now();cargar();cargarAcumulado();return}
+  cdF=o.f;
+  if(o.auto&&Date.now()-cdCarga>6e5){cdCarga=Date.now();cargar();cargarAcumulado();return}
+  const[c,l]=cdText();$('cd').innerHTML=c;$('cdl').textContent=l;
 }
 function ticket(t,i,nums,m,foot){
   return `<div class="tk"><div class="th"><span>BANCA · LOTO LEIDSA · <b class="tm">${esc(t)}</b></span><span>#0${i+1}</span></div><hr class="dash">
@@ -410,9 +438,11 @@ async function cargarAcumulado(){
 function acumulado(){
   if(!AC)return'';
   // Regla: el acumulado siempre se ve; solo cambia (se reinicia) cuando Leidsa publica uno nuevo tras un ganador.
+  // Solo Loto + Loto Más (lo que trabaja la página); el Súper Más no entra en la suma.
+  const tot=AC.loto+AC.mas;if(!tot)return'';
   const viejo=!(Date.now()<drawTime(AC.sorteo));
-  const p=[AC.loto&&`Loto ${mill(AC.loto)}`,AC.mas&&`Más ${mill(AC.mas)}`,AC.super&&`Súper Más ${mill(AC.super)}`].filter(Boolean).join(' + ');
-  return `<div class="acu" role="status"><div class="ah"><span class="at">${viejo?'Acumulado al':'Acumulado · sorteo'} ${esc(AC.sorteo.slice(0,5))}</span><b class="am">RD$ ${mill(AC.total)} millones</b></div>${p?`<div class="ad">${p} millones</div>`:''}</div>`;
+  const p=[AC.loto&&`Loto ${mill(AC.loto)}`,AC.mas&&`Más ${mill(AC.mas)}`].filter(Boolean).join(' + ');
+  return `<div class="acu" role="status"><div class="ah"><span class="at">${viejo?'Acumulado al':'Acumulado · sorteo'} ${esc(AC.sorteo.slice(0,5))}</span><b class="am">RD$ ${mill(tot)} millones</b></div>${p?`<div class="ad">${p} millones</div>`:''}</div>`;
 }
 function pozo(){
   const a=S.acumulado;if(!a||!(a.loto||a.mas||a.super))return'';
@@ -420,10 +450,10 @@ function pozo(){
   return `<div class="pozo"><div class="pzt">Acumulado</div>${r('Loto',a.loto)}${r('Loto Más',a.mas)}${r('Súper Loto Más',a.super)}<div class="pzf">${esc(a.fuente||'')}${a.fecha?' · '+esc(a.fecha):''}</div></div>`;
 }
 function hoy(){
-  const P=S.proximo,[c,l]=cdText(),live=Date.now()-drawTime((S.sorteos[0]||{}).f)<48*36e5;
+  const P=objetivo(),[c,l]=cdText(),live=Date.now()-drawTime((S.sorteos[0]||{}).f)<48*36e5;
   const top=`<div class="g-cab">`+pozo()+`<div class="drum">${drum()}<div class="cdw"><div class="cd" id="cd">${c}</div><div class="cdl" id="cdl">${l}</div>
-  ${P.f?`<div class="hora"><span>${(()=>{const d=String(DIAS[P.d]||P.d),c=d.slice(0,3);return `<span class="hd1">Sorteo ${esc(d)}</span><span class="hd2">Sorteo ${esc(c)}</span><span class="hd3">${esc(c.charAt(0).toUpperCase()+c.slice(1))}</span>`})()} ${esc(P.f.slice(0,5))}</span><b>8:55 PM</b></div>`:''}</div></div>
-  ${acumulado()}</div><div class="g-jug"><h2>Tus jugadas</h2>`+(P.jugadas.length?P.jugadas.map((p,i)=>ticket(p.t,i,p.n,p.m)).join('')+`</div><div class="g-com">`+shareBox('hoy'):`<p class="note">Las jugadas del próximo sorteo aún no están listas.</p></div><div class="g-com">`)+
+  ${P.f?`<div class="hora"><span>${(()=>{const d=String(DIAS[P.d]||P.d),c=d.slice(0,3);return `<span class="hd1">Sorteo ${esc(d)}</span><span class="hd2">Sorteo ${esc(c)}</span><span class="hd3">${esc(c.charAt(0).toUpperCase()+c.slice(1))}</span>`})()} ${esc(P.f.slice(0,5))}</span><b>9:00 PM</b></div>`:''}</div></div>
+  ${acumulado()}</div><div class="g-jug"><h2>Tus jugadas</h2>`+(P.jugadas.length?P.jugadas.map((p,i)=>ticket(p.t,i,p.n,p.m)).join('')+`</div><div class="g-com">`+shareBox('hoy'):`<p class="note">${P.f?`Las jugadas del ${esc(DIAS[P.d]||P.d)} ${esc(P.f.slice(0,5))} aún no están listas; salen el ${P.d==='Sáb'?'viernes':'martes'}.`:'Las jugadas del próximo sorteo aún no están listas.'}</p></div><div class="g-com">`)+
   `</div><div class="g-av"><p class="note">La balota roja es la Loto Más (1–12). Las dos jugadas no comparten números: así la probabilidad de que alguna saque 3+ aciertos es 6.7%, el máximo con 2 jugadas.</p>`+
   `<p class="legal" role="note"><b>18+</b><span>Aviso: estas jugadas son sugerencias para entretenimiento y no garantizan premios. Esta app no vende jugadas ni boletos y no tiene relación con Leidsa. Solo para mayores de 18 años; juega con responsabilidad.</span></p></div>`;
   const r=`<h2>${live?'¡Salió el sorteo!':'Último sorteo'}</h2>${resultado()}`+ultimoGanador();
@@ -520,7 +550,7 @@ function compartirWA(k){
   const P=S.proximo||{};
   const lin=js.map((j,i)=>`Jugada ${i+1} (${j.t}): ${j.n.map(p2).join(' ')}${j.m?` · Más ${p2(j.m)}`:''}`);
   const txt=['La Jugada Millonaria · Loto Leidsa 6/40',...lin,
-    P.f?`Sorteo ${DIAS[P.d]||P.d} ${P.f.slice(0,5)}, 8:55 PM`:'',
+    P.f?`Sorteo ${DIAS[P.d]||P.d} ${P.f.slice(0,5)}, 9:00 PM`:'',
     new URL('./',location.href).href].filter(Boolean).join('\n');
   window.open(`https://wa.me/${tel}?text=${encodeURIComponent(txt)}`,'_blank','noopener');
 }
@@ -598,7 +628,7 @@ function guia(){
   <div class="guia"><ol class="pasos">
    <li>Elige Loto, Loto Más o Súper Más.</li>
    <li>Escoge 6 números del 1 al 40, o selección automática. Más y Súper Más llevan bolas extra.</li>
-   <li>Confirma. Sorteos: miércoles y sábados, 8:55 PM.</li>
+   <li>Confirma. Sorteos: miércoles y sábados, 9:00 PM.</li>
   </ol></div>
   <div class="guia"><h3>¿Desde cuántos aciertos ganas?</h3>
    <table class="premios"><thead><tr><th>Juego</th><th>Precio</th><th>Ganas desde</th><th>Premio mayor</th></tr></thead><tbody>
@@ -659,7 +689,7 @@ function notaAbajo(){
 }
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(cur==='hoy')notaAbajo()});
 {let w=innerWidth;addEventListener('resize',()=>{if(innerWidth!==w){w=innerWidth;if(cur==='hoy')notaAbajo()}});addEventListener('orientationchange',()=>setTimeout(()=>{w=innerWidth;if(cur==='hoy')notaAbajo()},300))}
-setInterval(()=>{if(S&&cur==='hoy'&&$('cd')&&!document.hidden){const[c,l]=cdText();$('cd').textContent=c;$('cdl').textContent=l}},1000);
+setInterval(()=>{if(!document.hidden)tic()},1000);
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.v));
 // Tocar el nombre en el encabezado lleva al inicio (Jugadas).
 $('inicio').onclick=e=>{e.preventDefault();show('hoy');const h=$('view');if(h)h.scrollTop=0;window.scrollTo(0,0)};
@@ -715,7 +745,7 @@ cargar();cargarHistorial();cargarGanadores();cargarAcumulado();
 let ultimaCarga=Date.now();
 document.addEventListener('visibilitychange',()=>{if(document.hidden)return;
   if(typeof avisoListo==='function'&&avisoListo())pedirAviso('revisar');
-  if(Date.now()-ultimaCarga>36e5){ultimaCarga=Date.now();cargar()}else if(S&&cur==='hoy'&&$('cd')){const[c,l]=cdText();$('cd').textContent=c;$('cdl').textContent=l}});
+  if(Date.now()-ultimaCarga>36e5){ultimaCarga=Date.now();cargar()}else tic()});
 // Modo sin conexión e instalación como app
 const PUEDE_AVISAR='serviceWorker' in navigator&&'Notification' in window&&isSecureContext;
 let estadoAviso='';

@@ -2,6 +2,62 @@
  "fuente": "Jugadas del sistema mostradas en la pantalla Jugadas (datos.json).",
  "jugadas": [
   {
+   "f": "19/12/2026",
+   "t": "Consecutivos",
+   "n": [
+    8,
+    9,
+    12,
+    21,
+    23,
+    35
+   ],
+   "m": 4
+  },
+  {
+   "f": "19/12/2026",
+   "t": "Expansión",
+   "n": [
+    2,
+    6,
+    17,
+    24,
+    30,
+    33
+   ],
+   "m": 6
+  },
+  {
+   "f": "16/12/2026",
+   "t": "Consecutivos",
+   "n": [
+    7,
+    10,
+    22,
+    23,
+    32,
+    35
+   ],
+   "m": 5,
+   "aciertos": 0,
+   "mas": false
+  },
+  {
+   "f": "16/12/2026",
+   "t": "Expansión",
+   "n": [
+    9,
+    14,
+    18,
+    25,
+    31,
+    33
+   ],
+   "m": 4,
+   "aciertos": 1,
+   "mas": false
+  },
+  {
    "f": "12/12/2026",
    "t": "Consecutivos",
    "n": [
@@ -12,7 +68,9 @@
     33,
     35
    ],
-   "m": 3
+   "m": 3,
+   "aciertos": 1,
+   "mas": false
   },
   {
    "f": "12/12/2026",
@@ -25,7 +83,9 @@
     28,
     34
    ],
-   "m": 2
+   "m": 2,
+   "aciertos": 1,
+   "mas": false
   },
   {
    "f": "09/12/2026",

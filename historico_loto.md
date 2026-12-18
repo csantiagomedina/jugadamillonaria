@@ -6,6 +6,7 @@ Este archivo lo actualiza la tarea programada "Loto Leidsa: validar sorteo + nue
 
 | Fecha | Día | Loto (6 números) | Más | Súper Más | Fuentes |
 |---|---|---|---|---|---|
+| 16/12/2026 | Mié | 08-17-20-28-31-38 | 01 | 02 | leidsa.com (sorteo 2120) |
 | 12/12/2026 | Sáb | 08-25-27-28-30-36 | 06 | 12 | revistamercado.do, elboletoganador.com, nacionalloteria.com |
 | 09/12/2026 | Mié | 11-21-29-35-36-39 | 09 | 01 | revistamercado.do, atardecer.com.do |
 | 05/12/2026 | Sáb | 05-09-18-21-24-31 | 06 | 13 | atardecer.com.do, hoy.com.do (parcial: 5 de 6 números) |
@@ -23,6 +24,8 @@ Este archivo lo actualiza la tarea programada "Loto Leidsa: validar sorteo + nue
 
 | Sorteo | Jugada | Números | Más | Aciertos | Más acertada | Premio |
 |---|---|---|---|---|---|---|
+| 16/12/2026 | 1 Consecutivos | 07-10-22-23-32-35 | 05 | 0 | No | No |
+| 16/12/2026 | 2 Expansión | 09-14-18-25-31-33 | 04 | 1 (31) | No | No |
 | 12/12/2026 | 1 Consecutivos | 03-04-16-27-33-35 | 03 | 1 (27) | No | No |
 | 12/12/2026 | 2 Expansión | 02-13-20-23-28-34 | 02 | 1 (28) | No | No |
 | 09/12/2026 | 1 Consecutivos | 10-13-17-25-31-32 | 05 | 0 | No | No |
@@ -42,8 +45,8 @@ Este archivo lo actualiza la tarea programada "Loto Leidsa: validar sorteo + nue
 
 | Sorteo | Jugada | Números | Más |
 |---|---|---|---|
-| 16/12/2026 | 1 Consecutivos | 07-10-22-23-32-35 | 05 |
-| 16/12/2026 | 2 Expansión | 09-14-18-25-31-33 | 04 |
+| 19/12/2026 | 1 Consecutivos | 08-09-12-21-23-35 | 04 |
+| 19/12/2026 | 2 Expansión | 02-06-17-24-30-33 | 06 |
 
 ## Notas
 
@@ -57,3 +60,5 @@ Este archivo lo actualiza la tarea programada "Loto Leidsa: validar sorteo + nue
 - 12/12/2026: semilla 969949845
 - 12/12/2026: 6 números confirmados en revistamercado.do, elboletoganador.com y nacionalloteria.com. Más 06 y Súper Más 12 según revistamercado.do (elboletoganador.com muestra 06 y 12 con etiquetas ambiguas).
 - 16/12/2026: semilla 415781833
+- 16/12/2026: resultado leído en leidsa.com (sorteo 2120): 08-17-20-28-31-38, Más 01, Súper Más 02. Tras este sorteo el Loto bajó de 40 a 22 millones en leidsa.com (se reinició: hubo ganador del Loto). La página de Ganadores de Leidsa aún no lo lista (18/12/2026).
+- 19/12/2026: semilla 911030441
