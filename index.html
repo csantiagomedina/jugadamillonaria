@@ -415,13 +415,13 @@ function resultado(){
 // Último ganador del premio mayor (data/ganadores): se calcula de los datos, el de fecha más reciente.
 function ultimoGanador(){
   if(!GN||!GN.l.length)return'';
-  const t=Math.max(...GN.l.map(w=>fecha(w.f))),g=GN.l.filter(w=>fecha(w.f)===t).sort((a,b)=>b.monto-a.monto),w=g[0];
+  const t=Math.max(...GN.l.map(w=>fecha(w.f))),g=GN.l.filter(w=>fecha(w.f)===t).sort((a,b)=>(b.monto||0)-(a.monto||0)),w=g[0];
   const k=n=>[...n].sort((a,b)=>a-b).join('-'),d=[...S.sorteos,...HC.sorteos].find(x=>k(x.n)===k(w.n))||{};
   const m=w.m!==null?w.m:Number.isInteger(d.m)?d.m:null,su=w.s!==null?w.s:Number.isInteger(d.s)?d.s:null;
   const f=d.f||w.f,dia=DIAS[DSEM[new Date(fecha(f)).getUTCDay()]]||'';
   return `<h2>Último ganador</h2><div class="result ganu"><div class="rh"><b>Sorteo ${esc(dia)} ${esc(f)}</b><span>${m!==null?`Más ${p2(m)}`:''}${su!==null?`${m!==null?' · ':''}Súper Más ${p2(su)}`:''}</span></div>
   <div class="balls" style="margin-top:10px">${[...w.n].sort((a,b)=>a-b).map(n=>ball(n)).join('')}${m!==null?mas(m):''}</div>`+
-  g.map(x=>`<div class="gwin"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4"/><path d="M12 13v4M8.5 20h7M10 17h4v3h-4z"/></svg><span><b>Ganó ${rd(x.monto)}</b> · ${tipo(x)} · ${esc(x.p)}</span></div>`).join('')+
+  g.map(x=>`<div class="gwin"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4"/><path d="M12 13v4M8.5 20h7M10 17h4v3h-4z"/></svg><span><b>${gano(x.monto)}</b> · ${tipo(x)} · ${esc(x.p)}</span></div>`).join('')+
   `<a class="oficial" href="https://www.leidsa.com/winners" target="_blank" rel="noopener noreferrer">Ver ganadores en leidsa.com ↗</a></div>`;
 }
 // Acumulado del próximo sorteo, leído de leidsa.com (data/acumulado/loto.json). Siempre visible; si ese sorteo ya pasó, dice "Acumulado al" hasta que se lea el nuevo.
@@ -568,10 +568,12 @@ function genV(){
 // Histórico (antes Ganadores): premios mayores publicados por Leidsa (data/ganadores/ganadores.json). Sin nombres, fotos, negocios ni direcciones.
 let GN=null,ganP=1;const GPP=10;
 const rd=n=>'RD$ '+Math.round(n).toLocaleString('en-US');
+// Ganador ya anunciado por Leidsa pero sin monto publicado: monto null y pendiente:true en ganadores.json.
+const gano=n=>Number.isFinite(n)&&n>0?`Ganó ${rd(n)}`:'Ganó · monto por confirmar';
 async function cargarGanadores(){
   try{
     const a=await fetch('data/ganadores/ganadores.json?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():{});
-    const ok=x=>x&&x.j==='Loto'&&fecha(x.f)!==null&&Number.isFinite(x.monto)&&x.monto>0&&
+    const ok=x=>x&&x.j==='Loto'&&fecha(x.f)!==null&&(Number.isFinite(x.monto)&&x.monto>0||x.monto===null&&x.pendiente===true)&&
       Array.isArray(x.n)&&x.n.length===6&&x.n.every(n=>Number.isInteger(n)&&n>=1&&n<=40)&&typeof x.p==='string';
     GN={l:(Array.isArray(a.ganadores)?a.ganadores:[]).filter(ok).slice(0,2000).map(x=>({j:x.j,f:x.f,monto:x.monto,n:x.n,p:x.p.slice(0,40),
       m:Number.isInteger(x.mas)?x.mas:null,s:Number.isInteger(x.super)?x.super:null})),c:typeof a.consultado==='string'&&fecha(a.consultado)!==null?a.consultado:''};
@@ -600,10 +602,10 @@ function ganV(){
   ganP=Math.min(Math.max(1,ganP),np);
   const F=L.slice((ganP-1)*GPP,ganP*GPP);
   const fila=d=>{
-    const g=d.g.slice().sort((a,b)=>b.monto-a.monto),w=g[0],m=w&&w.m!==null?w.m:d.m,su=w&&w.s!==null?w.s:d.s;
-    const cab=w?`<span class="gj">${tipo(w)}</span><b class="gtr"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4"/><path d="M12 13v4M8.5 20h7M10 17h4v3h-4z"/></svg>Ganó ${rd(w.monto)}</b>`:
+    const g=d.g.slice().sort((a,b)=>(b.monto||0)-(a.monto||0)),w=g[0],m=w&&w.m!==null?w.m:d.m,su=w&&w.s!==null?w.s:d.s;
+    const cab=w?`<span class="gj">${tipo(w)}</span><b class="gtr"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4"/><path d="M12 13v4M8.5 20h7M10 17h4v3h-4z"/></svg>${gano(w.monto)}</b>`:
       fecha(d.f)<ini?`<span class="gj nd">Sin dato</span>`:`<span class="gj ac">Acumulado</span>`;
-    const pie=w?(g.length>1?`<span class="sm">${g.length} ganadores: ${g.map(x=>`${tipo(x)} ${rd(x.monto)} en ${esc(x.p)}`).join(' · ')}</span>`:
+    const pie=w?(g.length>1?`<span class="sm">${g.length} ganadores: ${g.map(x=>`${tipo(x)} ${x.monto?rd(x.monto):"monto por confirmar"} en ${esc(x.p)}`).join(' · ')}</span>`:
       `<span class="sm">${su!==null?`Súper Más ${p2(su)} · `:''}${esc(w.p)}</span>`):(su!==null?`<span class="sm">Súper Más ${p2(su)}</span>`:'');
     return`<div class="gr"><div class="gh">${cab}<span class="d">${esc(d.f)}</span></div>
   <div class="balls">${d.n.map(n=>ball(n,'s')).join('')}${m!==null?`<span class="ball s mas" title="Más">${p2(m)}</span>`:''}</div>${pie}</div>`;
