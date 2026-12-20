@@ -6,6 +6,7 @@ Este archivo lo actualiza la tarea programada "Loto Leidsa: validar sorteo + nue
 
 | Fecha | Día | Loto (6 números) | Más | Súper Más | Fuentes |
 |---|---|---|---|---|---|
+| 19/12/2026 | Sáb | 03-11-14-28-29-34 | 06 | 03 | leidsa.com (sorteo 2121; única fuente al validar) |
 | 16/12/2026 | Mié | 08-17-20-28-31-38 | 01 | 02 | leidsa.com (sorteo 2120) |
 | 12/12/2026 | Sáb | 08-25-27-28-30-36 | 06 | 12 | revistamercado.do, elboletoganador.com, nacionalloteria.com |
 | 09/12/2026 | Mié | 11-21-29-35-36-39 | 09 | 01 | revistamercado.do, atardecer.com.do |
@@ -24,6 +25,8 @@ Este archivo lo actualiza la tarea programada "Loto Leidsa: validar sorteo + nue
 
 | Sorteo | Jugada | Números | Más | Aciertos | Más acertada | Premio |
 |---|---|---|---|---|---|---|
+| 19/12/2026 | 1 Consecutivos | 03-10-11-22-28-40 | 02 | 3 (03, 11, 28) | No | Sí (3 aciertos; Leidsa no lo confirma en su página) |
+| 19/12/2026 | 2 Expansión | 04-07-13-21-30-37 | 04 | 0 | No | No |
 | 16/12/2026 | 1 Consecutivos | 07-10-22-23-32-35 | 05 | 0 | No | No |
 | 16/12/2026 | 2 Expansión | 09-14-18-25-31-33 | 04 | 1 (31) | No | No |
 | 12/12/2026 | 1 Consecutivos | 03-04-16-27-33-35 | 03 | 1 (27) | No | No |
@@ -45,8 +48,8 @@ Este archivo lo actualiza la tarea programada "Loto Leidsa: validar sorteo + nue
 
 | Sorteo | Jugada | Números | Más |
 |---|---|---|---|
-| 19/12/2026 | 1 Consecutivos | 03-10-11-22-28-40 | 02 |
-| 19/12/2026 | 2 Expansión | 04-07-13-21-30-37 | 04 |
+| 23/12/2026 | 1 Consecutivos | 10-11-22-26-31-35 | 04 |
+| 23/12/2026 | 2 Expansión | 07-09-21-24-32-37 | 09 |
 
 ## Notas
 
@@ -62,3 +65,5 @@ Este archivo lo actualiza la tarea programada "Loto Leidsa: validar sorteo + nue
 - 16/12/2026: semilla 415781833
 - 16/12/2026: resultado leído en leidsa.com (sorteo 2120): 08-17-20-28-31-38, Más 01, Súper Más 02. Tras este sorteo el Loto bajó de 40 a 22 millones en leidsa.com (se reinició: hubo ganador del Loto). La página de Ganadores de Leidsa aún no lo lista (18/12/2026).
 - 19/12/2026: semilla 441170949
+- 19/12/2026: resultado leído en leidsa.com (sorteo 2121, página de resultados y portada): 03-11-14-28-29-34, Más 06, Súper Más 03. Otras fuentes aún no lo tenían al validar (20/12 9:45 AM). Loto subió de 22 a 25 millones: no hubo ganador del Loto.
+- 23/12/2026: semilla 461155297
