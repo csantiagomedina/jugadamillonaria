@@ -624,22 +624,23 @@ function ayudaV(){
   return `<h2>Avisos de resultados</h2>`+(PUEDE_AVISAR?avisosV():
   `<div class="avisos"><span>🔕 Para recibir avisos, instala la app: en Android, menú ⋮ → Instalar app; en iPhone, desde Safari, Compartir → Agregar a pantalla de inicio. Luego ábrela y actívalos aquí.</span></div>`)+guia();
 }
-// Cómo jugar: reglas del portal de Leidsa (página del Loto), consultado el 12/12/2026
+// Cómo jugar: reglas del portal de Leidsa (página del Loto), consultado el 21/12/2026.
+// Montos de 5 y 4 aciertos: Leidsa no los publica en su web (ver nota de fuente).
 function guia(){
   return `<h2 style="margin-top:26px">Cómo jugar el Loto</h2>
   <div class="guia"><ol class="pasos">
-   <li>Elige Loto, Loto Más o Súper Más.</li>
-   <li>Escoge 6 números del 1 al 40, o selección automática. Más y Súper Más llevan bolas extra.</li>
+   <li>Elige Loto o Loto Más.</li>
+   <li>Escoge 6 números del 1 al 40, o selección automática. Loto Más lleva una bola extra del 1 al 12.</li>
    <li>Confirma. Sorteos: miércoles y sábados, 9:00 PM.</li>
   </ol></div>
-  <div class="guia"><h3>¿Desde cuántos aciertos ganas?</h3>
-   <table class="premios"><thead><tr><th>Juego</th><th>Precio</th><th>Ganas desde</th><th>Premio mayor</th></tr></thead><tbody>
-   <tr><td>Loto</td><td>RD$50</td><td class="w">3</td><td>6</td></tr>
-   <tr><td>Loto Más</td><td>RD$100</td><td class="w">3</td><td>6 + Más</td></tr>
-   <tr><td>Súper Más</td><td>RD$200</td><td class="w">0 + Más + Súper</td><td>6 + Más + Súper</td></tr></tbody></table>
-   <p class="mut">Súper Más paga aunque no aciertes del Loto si sacas las dos bolas extra. Premios menores se cobran en puntos de venta; cualquier monto, en oficinas de Leidsa.</p></div>
+  <div class="guia"><h3>¿Cuánto ganas?</h3>
+   <table class="premios"><thead><tr><th>Aciertos</th><th>Loto · RD$50</th><th>Loto Más · RD$100</th></tr></thead><tbody>
+   <tr><td>6</td><td class="w">Acumulado</td><td class="w">Acumulado; con la Más, también el del Más</td></tr>
+   <tr><td>5</td><td class="w">RD$50,000</td><td class="w">RD$50,000; con la Más, RD$550,000</td></tr>
+   <tr><td>4</td><td class="w">RD$1,000</td><td class="w">RD$1,000; con la Más, RD$11,000</td></tr></tbody></table>
+   <p class="mut">Ganas desde 3 aciertos. Con Loto Más, si no sale tu bola Más, cobras igual el premio del Loto. El de 5 aciertos es un mínimo y puede subir. Premios menores se cobran en puntos de venta; cualquier monto, en oficinas de Leidsa.</p></div>
   <p class="note">Con 1 jugada: 1 en 30 de sacar 3 o más, 1 en 3,838,380 de sacar los 6. Juega solo lo que puedas perder. Prohibido a menores.</p>
-  <p class="note">Fuente: portal de Leidsa, 12/12/2026. Vale lo que diga Leidsa. <a style="color:var(--sign);font-weight:700" href="https://www.leidsa.com/play/draw/leidsa-loto" target="_blank" rel="noopener noreferrer">Ver reglas ↗</a></p>`;
+  <p class="note">Fuente: portal de Leidsa, 21/12/2026. Leidsa no publica en su web los montos de 4 y 5 aciertos: el de 5 sale de su anuncio de febrero de 2024 y el de 4, de guías de loterías. Vale lo que diga Leidsa. <a style="color:var(--sign);font-weight:700" href="https://www.leidsa.com/play/draw/leidsa-loto" target="_blank" rel="noopener noreferrer">Ver reglas ↗</a></p>`;
 }
 const V={hoy,rec,gen:genV,gan:ganV,ayuda:ayudaV};
 let cur='hoy';try{cur=localStorage.getItem('ljm_tab')||'hoy'}catch(e){}
