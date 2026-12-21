@@ -404,7 +404,7 @@ function resultado(){
   const d=S.sorteos[0];if(!d)return'';
   const js=S.jugadas.filter(j=>j.f===d.f);
   const live=Date.now()-drawTime(d.f)<48*36e5,nro=d.nro||'';
-  return `<div class="result ${live?'live':''}"><div class="rh"><b>Resultado ${esc(DIAS[d.d]||d.d)} ${esc(d.f.slice(0,5))}</b><span>${d.m?`Más ${p2(d.m)}`:''}${d.s?` · Súper Más ${p2(d.s)}`:''}</span></div>
+  return `<div class="result ${live?'live':''}"><div class="rh"><b>Resultado ${esc(DIAS[d.d]||d.d)} ${esc(d.f.slice(0,5))}</b><span>${d.m?`Más ${p2(d.m)}`:''}</span></div>
   <div class="balls" style="margin-top:10px">${d.n.map(n=>ball(n)).join('')}${d.m?mas(d.m):''}</div>`+
   (js.length?js.map((j,i)=>{const h=hits(j.n,d.f),win=h.length>=3,mh=d.m&&j.m===d.m;
     return `<div class="rp"><span class="nm">Tu jugada ${i+1}: ${h.length} acierto${h.length===1?'':'s'}${mh?' + Más':''}</span><span class="verd ${win?'win':''}">${win?'¡PREMIO!':'Sin premio'}</span>
@@ -417,9 +417,9 @@ function ultimoGanador(){
   if(!GN||!GN.l.length)return'';
   const t=Math.max(...GN.l.map(w=>fecha(w.f))),g=GN.l.filter(w=>fecha(w.f)===t).sort((a,b)=>(b.monto||0)-(a.monto||0)),w=g[0];
   const k=n=>[...n].sort((a,b)=>a-b).join('-'),d=[...S.sorteos,...HC.sorteos].find(x=>k(x.n)===k(w.n))||{};
-  const m=w.m,su=w.s; // solo las bolas extra que ganó: un ganador de Loto se ve sin Más ni Súper Más
+  const m=w.m; // solo la bola Más si la ganó: un ganador de Loto se ve sin Más
   const f=d.f||w.f,dia=DIAS[DSEM[new Date(fecha(f)).getUTCDay()]]||'';
-  return `<h2>Último ganador</h2><div class="result ganu"><div class="rh"><b>Sorteo ${esc(dia)} ${esc(f)}</b><span>${m!==null?`Más ${p2(m)}`:''}${su!==null?`${m!==null?' · ':''}Súper Más ${p2(su)}`:''}</span></div>
+  return `<h2>Último ganador</h2><div class="result ganu"><div class="rh"><b>Sorteo ${esc(dia)} ${esc(f)}</b><span>${m!==null?`Más ${p2(m)}`:''}</span></div>
   <div class="balls" style="margin-top:10px">${[...w.n].sort((a,b)=>a-b).map(n=>ball(n)).join('')}${m!==null?mas(m):''}</div>`+
   g.map(x=>`<div class="gwin"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4"/><path d="M12 13v4M8.5 20h7M10 17h4v3h-4z"/></svg><span><b>${gano(x.monto)}</b> · ${tipo(x)}</span></div>`).join('')+
   `<a class="oficial" href="https://www.leidsa.com/winners" target="_blank" rel="noopener noreferrer">Ver ganadores en leidsa.com ↗</a></div>`;
@@ -428,26 +428,27 @@ function ultimoGanador(){
 let AC=null;
 const mill=n=>{const m=n/1e6;return (Number.isInteger(m)?m:+m.toFixed(1)).toLocaleString('en-US')};
 async function cargarAcumulado(){
+  const k=()=>AC?AC.loto+'/'+AC.mas:'',k0=k();
   try{
     const a=await fetch('data/acumulado/loto.json?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null);
     const n=v=>Number.isFinite(v)&&v>0&&v<1e11;
     AC=a&&fecha(a.sorteo)!==null&&n(a.total)?{sorteo:a.sorteo,total:a.total,loto:n(a.loto)?a.loto:0,mas:n(a.mas)?a.mas:0,super:n(a.super)?a.super:0}:null;
   }catch(e){AC=null}
-  if(cur==='hoy')show(cur);
+  if(cur==='hoy'||(cur==='ayuda'&&k()!==k0))show(cur); // la ayuda muestra el acumulado en la fila de 6 aciertos
 }
 function acumulado(){
   if(!AC)return'';
   // Regla: el acumulado siempre se ve; solo cambia (se reinicia) cuando Leidsa publica uno nuevo tras un ganador.
-  // Solo Loto + Loto Más (lo que trabaja la página); el Súper Más no entra en la suma.
+  // Solo Loto + Loto Más (lo que trabaja la página).
   const tot=AC.loto+AC.mas;if(!tot)return'';
   const viejo=!(Date.now()<drawTime(AC.sorteo));
   const p=[AC.loto&&`Loto ${mill(AC.loto)}`,AC.mas&&`Más ${mill(AC.mas)}`].filter(Boolean).join(' + ');
   return `<div class="acu" role="status"><div class="ah"><span class="at">${viejo?'Acumulado al':'Acumulado · sorteo'} ${esc(AC.sorteo.slice(0,5))}</span><b class="am">RD$ ${mill(tot)} millones</b></div>${p?`<div class="ad">${p} millones</div>`:''}</div>`;
 }
 function pozo(){
-  const a=S.acumulado;if(!a||!(a.loto||a.mas||a.super))return'';
+  const a=S.acumulado;if(!a||!(a.loto||a.mas))return'';
   const r=(k,v)=>v?`<div class="pz"><span>${k}</span><b>${esc(v)}</b></div>`:'';
-  return `<div class="pozo"><div class="pzt">Acumulado</div>${r('Loto',a.loto)}${r('Loto Más',a.mas)}${r('Súper Loto Más',a.super)}<div class="pzf">${esc(a.fuente||'')}${a.fecha?' · '+esc(a.fecha):''}</div></div>`;
+  return `<div class="pozo"><div class="pzt">Acumulado</div>${r('Loto',a.loto)}${r('Loto Más',a.mas)}<div class="pzf">${esc(a.fuente||'')}${a.fecha?' · '+esc(a.fecha):''}</div></div>`;
 }
 function hoy(){
   const P=objetivo(),[c,l]=cdText(),live=Date.now()-drawTime((S.sorteos[0]||{}).f)<48*36e5;
@@ -591,7 +592,7 @@ function ganLista(){
   const ini=GN.l.length?Math.min(...GN.l.map(w=>fecha(w.f))):Infinity;
   return{L,ini,con:L.filter(d=>d.g.length).length};
 }
-const tipo=w=>w.s!==null?'Súper Más':w.m!==null?'Loto Más':'Loto';
+const tipo=w=>w.m!==null?'Loto Más':'Loto';
 function paginas(n,p){
   const s=new Set([1,n,p-1,p,p+1].filter(x=>x>=1&&x<=n)),a=[...s].sort((x,y)=>x-y),o=[];
   a.forEach((x,i)=>{if(i&&x-a[i-1]>1)o.push(0);o.push(x)});return o;
@@ -602,11 +603,11 @@ function ganV(){
   ganP=Math.min(Math.max(1,ganP),np);
   const F=L.slice((ganP-1)*GPP,ganP*GPP);
   const fila=d=>{
-    const g=d.g.slice().sort((a,b)=>(b.monto||0)-(a.monto||0)),w=g[0],m=w&&w.m!==null?w.m:d.m,su=w&&w.s!==null?w.s:d.s;
+    const g=d.g.slice().sort((a,b)=>(b.monto||0)-(a.monto||0)),w=g[0],m=w&&w.m!==null?w.m:d.m;
     const cab=w?`<span class="gj">${tipo(w)}</span><b class="gtr"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4"/><path d="M12 13v4M8.5 20h7M10 17h4v3h-4z"/></svg>${gano(w.monto)}</b>`:
       fecha(d.f)<ini?`<span class="gj nd">Sin dato</span>`:`<span class="gj ac">Acumulado</span>`;
     const pie=w?(g.length>1?`<span class="sm">${g.length} ganadores: ${g.map(x=>`${tipo(x)} ${x.monto?rd(x.monto):"monto por confirmar"} en ${esc(x.p)}`).join(' · ')}</span>`:
-      `<span class="sm">${su!==null?`Súper Más ${p2(su)} · `:''}${esc(w.p)}</span>`):(su!==null?`<span class="sm">Súper Más ${p2(su)}</span>`:'');
+      `<span class="sm">${esc(w.p)}</span>`):'';
     return`<div class="gr"><div class="gh">${cab}<span class="d">${esc(d.f)}</span></div>
   <div class="balls">${d.n.map(n=>ball(n,'s')).join('')}${m!==null?`<span class="ball s mas" title="Más">${p2(m)}</span>`:''}</div>${pie}</div>`;
   };
@@ -627,6 +628,9 @@ function ayudaV(){
 // Cómo jugar: reglas del portal de Leidsa (página del Loto), consultado el 21/12/2026.
 // Montos de 5 y 4 aciertos: Leidsa no los publica en su web (ver nota de fuente).
 function guia(){
+  // 6 aciertos: el mismo acumulado del banner de la portada (data/acumulado/loto.json)
+  const am=v=>v?`RD$ ${mill(v)} millones`:'Acumulado';
+  const seisL=am(AC&&AC.loto),seisM=AC&&AC.loto&&AC.mas?am(AC.loto+AC.mas):'el acumulado del Loto + Más';
   return `<h2 style="margin-top:26px">Cómo jugar el Loto</h2>
   <div class="guia"><ol class="pasos">
    <li>Elige Loto o Loto Más.</li>
@@ -635,10 +639,10 @@ function guia(){
   </ol></div>
   <div class="guia"><h3>¿Cuánto ganas?</h3>
    <table class="premios"><thead><tr><th>Aciertos</th><th>Loto · RD$50</th><th>Loto Más · RD$100</th></tr></thead><tbody>
-   <tr><td>6</td><td class="w">Acumulado</td><td class="w">Acumulado; con la Más, también el del Más</td></tr>
+   <tr><td>6</td><td class="w">${seisL}</td><td class="w">${seisL}; con la Más, ${seisM}</td></tr>
    <tr><td>5</td><td class="w">RD$50,000</td><td class="w">RD$50,000; con la Más, RD$550,000</td></tr>
    <tr><td>4</td><td class="w">RD$1,000</td><td class="w">RD$1,000; con la Más, RD$11,000</td></tr></tbody></table>
-   <p class="mut">Ganas desde 3 aciertos. Con Loto Más, si no sale tu bola Más, cobras igual el premio del Loto. El de 5 aciertos es un mínimo y puede subir. Premios menores se cobran en puntos de venta; cualquier monto, en oficinas de Leidsa.</p></div>
+   <p class="mut">Ganas desde 3 aciertos. Con Loto Más, si no sale tu bola Más, cobras igual el premio del Loto. El de 6 es el acumulado del próximo sorteo, el mismo de la portada. El de 5 aciertos es un mínimo y puede subir. Premios menores se cobran en puntos de venta; cualquier monto, en oficinas de Leidsa.</p></div>
   <p class="note">Con 1 jugada: 1 en 30 de sacar 3 o más, 1 en 3,838,380 de sacar los 6. Juega solo lo que puedas perder. Prohibido a menores.</p>
   <p class="note">Fuente: portal de Leidsa, 21/12/2026. Leidsa no publica en su web los montos de 4 y 5 aciertos: el de 5 sale de su anuncio de febrero de 2024 y el de 4, de guías de loterías. Vale lo que diga Leidsa. <a style="color:var(--sign);font-weight:700" href="https://www.leidsa.com/play/draw/leidsa-loto" target="_blank" rel="noopener noreferrer">Ver reglas ↗</a></p>`;
 }
