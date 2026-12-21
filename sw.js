@@ -1,6 +1,6 @@
 // Service worker de La Jugada Millonaria: abre sin conexión y permite instalarla como app.
 // Cambia VERSION cuando cambie index.html para que los teléfonos tomen la versión nueva.
-const VERSION = 'ljm-v60';
+const VERSION = 'ljm-v61';
 const BASE = ['./', 'index.html', 'privacidad.html', 'acerca.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'notif-icon-192.png', 'badge-96.png'];
 
 self.addEventListener('install', e => {
@@ -64,6 +64,7 @@ self.addEventListener('fetch', e => {
 // ---------- Avisos de resultado ----------
 // Cuando sale un sorteo nuevo en datos.json y tenías jugadas para esa fecha,
 // muestra una notificación con el resultado, tus aciertos y si hubo premio.
+// Además avisa cuando salen las jugadas del próximo sorteo (ver armarJugadas).
 // Se revisa al abrir la app y, con la app instalada en Android, en segundo plano
 // (Periodic Background Sync: Chrome decide cuándo, normalmente varias veces al día).
 // En iPhone no existe revisión en segundo plano sin un servidor de push: avisa al abrir o volver a la app.
@@ -110,22 +111,73 @@ async function activo() {
   return r ? (await r.text()) === '1' : false;
 }
 
+// Aviso de jugadas listas: cuando salen las 2 jugadas del próximo sorteo (domingo y jueves),
+// avisa con las jugadas y el acumulado (solo Loto + Loto Más). Una vez por sorteo y antes de las 9:00 PM del sorteo.
+const sorteoMs = f => { const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(f || ''); return m ? Date.UTC(+m[3], +m[2] - 1, +m[1] + 1, 1, 0) : NaN; }; // 9:00 PM RD = 01:00 UTC del día siguiente
+const mill = n => { const m = n / 1e6; return (Number.isInteger(m) ? m : +m.toFixed(1)).toLocaleString('en-US'); };
+const masOk = m => Number.isInteger(m) && m >= 1 && m <= 12;
+
+function armarJugadas(d, ac) {
+  const P = d && d.proximo;
+  if (!P || typeof P.f !== 'string' || !/^\d{2}\/\d{2}\/\d{4}$/.test(P.f)) return null;
+  if (!(Date.now() < sorteoMs(P.f))) return null; // el sorteo ya pasó
+  const js = (Array.isArray(P.jugadas) ? P.jugadas : []).filter(j => j && seis(j.n)).slice(0, 2);
+  if (!js.length) return null;
+  const fecha = `${DIA[P.d] || ''} ${P.f.slice(0, 5)}`.trim();
+  const lineas = js.map((j, i) => `Jugada ${i + 1}: ${j.n.map(p2).join('-')}${masOk(j.m) ? ' · Más ' + p2(j.m) : ''}`);
+  let acu = '';
+  if (ac && typeof ac === 'object') {
+    const lo = Number.isFinite(ac.loto) ? ac.loto : 0, ma = Number.isFinite(ac.mas) ? ac.mas : 0;
+    if (lo + ma > 0) acu = `\nAcumulado: RD$ ${mill(lo + ma)} millones` + (lo && ma ? ` (Loto ${mill(lo)} + Más ${mill(ma)})` : '');
+  }
+  return { f: P.f, titulo: `Jugadas listas para el Loto del ${fecha}`, cuerpo: lineas.join('\n') + acu + '\nSorteo a las 9:00 PM.' };
+}
+
+async function leerMarcaJ() {
+  const r = await (await caches.open(AVISOS)).match('jugadas');
+  return r ? r.text() : '';
+}
+async function guardarMarcaJ(f) {
+  await (await caches.open(AVISOS)).put('jugadas', new Response(f));
+}
+
+function notificar(titulo, cuerpo, tag) {
+  // icon: bola a color, redonda. badge: silueta blanca sobre transparente (Android la usa en la barra).
+  return self.registration.showNotification(titulo, {
+    body: cuerpo, icon: new URL('notif-icon-192.png', self.registration.scope).href,
+    badge: new URL('badge-96.png', self.registration.scope).href, lang: 'es', tag,
+    renotify: true, data: { url: './' }
+  });
+}
+
 async function revisar(forzar) {
   if (self.Notification && Notification.permission !== 'granted') return 'sin permiso';
   if (!forzar && !(await activo())) return 'desactivado'; // solo avisa si el usuario tocó "Activar avisos"
   const r = await fetch('datos.json?v=' + Date.now(), { cache: 'no-store' });
   if (!r.ok) return 'sin datos';
-  const a = armarAviso(await r.json());
-  if (!a) return 'nada';
-  if (!forzar && (await leerMarca()) === a.f) return 'ya avisado';
-  await self.registration.showNotification(a.titulo, {
-    // icon: bola a color, redonda. badge: silueta blanca sobre transparente (Android la usa en la barra).
-    body: a.cuerpo, icon: new URL('notif-icon-192.png', self.registration.scope).href,
-    badge: new URL('badge-96.png', self.registration.scope).href, lang: 'es', tag: 'resultado-' + a.f,
-    renotify: true, data: { url: './' }
-  });
-  await guardarMarca(a.f);
-  return 'avisado';
+  const d = await r.json();
+  let estado = 'nada';
+
+  const a = armarAviso(d);
+  if (a) {
+    if (forzar || (await leerMarca()) !== a.f) {
+      await notificar(a.titulo, a.cuerpo, 'resultado-' + a.f);
+      await guardarMarca(a.f);
+      estado = 'avisado';
+    } else estado = 'ya avisado';
+  }
+
+  let ac = null;
+  try { const ra = await fetch('data/acumulado/loto.json?v=' + Date.now(), { cache: 'no-store' }); if (ra.ok) ac = await ra.json(); } catch (e) {}
+  const j = armarJugadas(d, ac);
+  if (j) {
+    if (forzar || (await leerMarcaJ()) !== j.f) {
+      await notificar(j.titulo, j.cuerpo, 'jugadas-' + j.f);
+      await guardarMarcaJ(j.f);
+      estado = 'avisado';
+    } else if (estado === 'nada') estado = 'ya avisado';
+  }
+  return estado;
 }
 
 self.addEventListener('periodicsync', e => {

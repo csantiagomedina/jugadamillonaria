@@ -649,6 +649,8 @@ function guia(){
 const V={hoy,rec,gen:genV,gan:ganV,ayuda:ayudaV};
 let cur='hoy';try{cur=localStorage.getItem('ljm_tab')||'hoy'}catch(e){}
 if(!V[cur]||location.hash==='#jugadas')cur='hoy';
+// Atajos del ícono (manifest "shortcuts"): ?v=hoy, ?v=gen y ?v=hoy&ir=resultado
+let irA='';try{const q=new URLSearchParams(location.search),qv=q.get('v');if(qv&&V[qv]){cur=qv;irA=q.get('ir')==='resultado'?'resultado':'';history.replaceState(null,'',location.pathname+location.hash)}}catch(e){}
 if(location.hash==='#jugadas')try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
 const pie=()=>`<p class="pie"><a href="acerca.html">Acerca de</a> · <a href="privacidad.html">Privacidad</a><br><span>18+ · No vendemos jugadas ni boletos · Juega con responsabilidad</span></p>`;
 function show(v){
@@ -657,6 +659,7 @@ function show(v){
   try{localStorage.setItem('ljm_tab',v)}catch(e){}
   if(!S){$('view').innerHTML=`<div class="drum">${drum()}<div class="cdw"><div class="cd">Cargando…</div><div class="cdl">${esc(aviso||'Buscando los últimos sorteos')}</div></div></div>`;tombola();return}
   $('view').innerHTML=(aviso?`<div class="warn">${esc(aviso)}</div>`:'')+V[v]()+pie();
+  if(irA==='resultado'&&v==='hoy'){irA='';setTimeout(()=>{const r=document.querySelector('.g-res');if(r)r.scrollIntoView({block:'start'})},60)}
   const g=$('go');if(g)g.onclick=generar;
   for(const k of['gen','hoy']){const wa=$('waBtn-'+k);if(wa)wa.onclick=()=>compartirWA(k);
     const wt=$('waTel-'+k);if(wt)wt.onkeydown=e=>{if(e.key==='Enter')compartirWA(k)};
@@ -763,8 +766,8 @@ function avisosV(){
   if(!PUEDE_AVISAR)return'';
   const p=Notification.permission;
   if(p==='denied')return`<div class="avisos"><span>🔕 ${ES_IOS?'El iPhone tiene bloqueadas las notificaciones de esta app. Para activarlas: Ajustes → Notificaciones → La Jugada y permítelas.':'Chrome tiene bloqueadas las notificaciones de esta app. Para activarlas: menú ⋮ → Configuración → Notificaciones (o el candado de la barra → Permisos) y permítelas.'} Luego vuelve y toca Activar.</span><button id="activarAv">Activar avisos</button></div>`;
-  if(avActivo&&p==='granted')return`<div class="avisos"><span>🔔 <b>Avisos activados.</b> Te llega una notificación con tus aciertos y si ganaste cuando se valida cada sorteo.${ES_IOS?' En iPhone el aviso llega cuando la app está abierta o al volver a ella.':' Con la app instalada, Android también revisa en segundo plano.'}${estadoAviso?' '+esc(estadoAviso):''}</span><button id="probarAv">Probar</button><button id="desactAv" style="background:#0002;color:inherit">Desactivar</button></div>`;
-  return`<div class="avisos"><span>🔕 <b>Avisos desactivados.</b> Actívalos para recibir una notificación con tus aciertos y si ganaste después de cada sorteo.</span><button id="activarAv">Activar avisos</button></div>`;
+  if(avActivo&&p==='granted')return`<div class="avisos"><span>🔔 <b>Avisos activados.</b> Te llega una notificación cuando salen las jugadas del próximo sorteo (con el acumulado) y otra con tus aciertos y si ganaste cuando se valida cada sorteo.${ES_IOS?' En iPhone el aviso llega cuando la app está abierta o al volver a ella.':' Con la app instalada, Android también revisa en segundo plano.'}${estadoAviso?' '+esc(estadoAviso):''}</span><button id="probarAv">Probar</button><button id="desactAv" style="background:#0002;color:inherit">Desactivar</button></div>`;
+  return`<div class="avisos"><span>🔕 <b>Avisos desactivados.</b> Actívalos para recibir una notificación cuando salen las jugadas (con el acumulado) y otra con tus aciertos y si ganaste después de cada sorteo.</span><button id="activarAv">Activar avisos</button></div>`;
 }
 async function swListo(){return navigator.serviceWorker.ready}
 async function marcarSW(activo){try{const c=await caches.open('ljm-avisos');await c.put('activo',new Response(activo?'1':'0'))}catch(e){}}
@@ -799,7 +802,7 @@ if(PUEDE_AVISAR){
   navigator.serviceWorker.addEventListener('message',e=>{
     const x=e.data&&e.data.tipo==='aviso'&&e.data.estado;
     if(!x)return;
-    estadoAviso={avisado:'Último aviso enviado.','ya avisado':'Ya te avisé del último sorteo.',nada:'Aún no hay sorteo con tus jugadas.'}[x]||'';
+    estadoAviso={avisado:'Último aviso enviado.','ya avisado':'Ya te avisé del último sorteo.',nada:'Aún no hay jugadas ni sorteo para avisar.'}[x]||'';
     if(cur==='ayuda')show(cur);
   });
 }else if('serviceWorker' in navigator&&isSecureContext)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
