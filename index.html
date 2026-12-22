@@ -172,7 +172,10 @@ h2{font:400 21px/1.15 Bungee,Rubik,sans-serif;margin:6px 0 12px;color:var(--onwa
 .guia h3{font:400 15px/1.2 Bungee,Rubik,sans-serif;color:var(--red);margin:0 0 8px}
 .guia .mut{color:var(--mut);font-size:13px;margin:8px 0 0;line-height:1.45}
 .pasos{margin:0;padding-left:20px}.pasos li{margin:4px 0;font-size:14.5px;line-height:1.4}.pasos li::marker{font-weight:700;color:var(--red)}
-.premios{width:100%;border-collapse:collapse;font-size:13.5px}
+.premios{width:100%;border-collapse:collapse;font-size:13.5px;table-layout:fixed}
+.premios th:first-child,.premios td:first-child{width:21%}
+.premios th,.premios td{overflow-wrap:anywhere}
+@media(max-width:430px){.premios{font-size:12.5px}.premios th{font-size:11px;padding:0 3px 6px}.premios td{padding:6px 3px}}
 .premios th{font:700 12px Rubik,sans-serif;color:var(--mut);text-align:left;padding:0 4px 6px}
 .premios td{padding:6px 4px;border-top:2px dashed #0002;vertical-align:top}
 .premios td:first-child{font-weight:700}
@@ -629,7 +632,7 @@ function ayudaV(){
 // Montos de 5 y 4 aciertos: Leidsa no los publica en su web (ver nota de fuente).
 function guia(){
   // 6 aciertos: el mismo acumulado del banner de la portada (data/acumulado/loto.json)
-  const am=v=>v?`RD$ ${mill(v)} millones`:'Acumulado';
+  const am=v=>v?`${mill(v)} millones`:'Acumulado';
   const seisL=am(AC&&AC.loto),seisM=am(AC&&AC.mas),seisT=AC&&AC.loto&&AC.mas?am(AC.loto+AC.mas):'Loto + Más';
   return `<h2 style="margin-top:26px">Cómo jugar el Loto</h2>
   <div class="guia"><ol class="pasos">
@@ -637,10 +640,10 @@ function guia(){
    <li>Escoge 6 números del 1 al 40, o selección automática. Loto Más lleva una bola extra del 1 al 12.</li>
    <li>Confirma. Sorteos: miércoles y sábados, 9:00 PM.</li>
   </ol></div>
-  <div class="guia"><h3>¿Cuánto ganas?</h3>
+  <div class="guia"><h3>¿Cuánto ganas? (RD$)</h3>
    <table class="premios"><thead><tr><th>Aciertos</th><th>Loto</th><th>Loto Más</th><th>Total</th></tr></thead><tbody>
-   <tr><td>4</td><td>RD$1,000</td><td>RD$10,000</td><td class="w">RD$11,000</td></tr>
-   <tr><td>5</td><td>RD$50,000</td><td>RD$500,000</td><td class="w">RD$550,000</td></tr>
+   <tr><td>4</td><td>1,000</td><td>10,000</td><td class="w">11,000</td></tr>
+   <tr><td>5</td><td>50,000</td><td>500,000</td><td class="w">550,000</td></tr>
    <tr><td>6</td><td>${seisL}</td><td>${seisM}</td><td class="w">${seisT}</td></tr></tbody></table>
    <p class="mut">Ganas desde 3 aciertos. La columna Loto Más se suma si juegas Loto Más y aciertas la bola Más; si no sale, cobras solo el premio del Loto. Los de 6 son los acumulados del próximo sorteo, los mismos de la portada. El de 5 aciertos es un mínimo y puede subir. Premios menores se cobran en puntos de venta; cualquier monto, en oficinas de Leidsa.</p></div>
   <p class="note">Con 1 jugada: 1 en 30 de sacar 3 o más, 1 en 3,838,380 de sacar los 6. Juega solo lo que puedas perder. Prohibido a menores.</p>
