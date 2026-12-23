@@ -420,11 +420,11 @@ function resultado(){
    :`<p class="note" style="color:var(--mut);margin:10px 0 0">No jugaste en este sorteo.</p>`)+
   `<a class="oficial" href="${nro?'https://www.leidsa.com/results/Leidsa/Loto/1_'+nro:'https://www.leidsa.com/results'}" target="_blank" rel="noopener noreferrer">Ver sorteo oficial en leidsa.com ↗</a></div>`;
 }
-// Monto ganado por una jugada (Loto Más): mismos montos de la tabla de la ayuda. 3 aciertos no está en la tabla: aproximado.
+// Monto ganado por una jugada (Loto Más): mismos montos de la tabla de la ayuda.
 function montoGanado(h,mh){
   if(h>=6)return mh?'Premio mayor Loto + Más':'Premio mayor del Loto';
   const L={3:100,4:1000,5:50000}[h],M={3:1000,4:10000,5:500000}[h];if(!L)return'';
-  return `RD$${(L+(mh?M:0)).toLocaleString('en-US')}${h===3?' aprox.':''}`;
+  return `RD$${(L+(mh?M:0)).toLocaleString('en-US')}`;
 }
 // Último ganador del premio mayor (data/ganadores): se calcula de los datos, el de fecha más reciente.
 function ultimoGanador(){
@@ -653,12 +653,13 @@ function guia(){
   </ol></div>
   <div class="guia"><h3>¿Cuánto ganas? (RD$)</h3>
    <table class="premios"><thead><tr><th>Aciertos</th><th>Loto</th><th>Loto Más</th><th>Total</th></tr></thead><tbody>
+   <tr><td>3</td><td>100</td><td>1,000</td><td class="w">1,100</td></tr>
    <tr><td>4</td><td>1,000</td><td>10,000</td><td class="w">11,000</td></tr>
    <tr><td>5</td><td>50,000</td><td>500,000</td><td class="w">550,000</td></tr>
    <tr><td>6</td><td>${seisL}</td><td>${seisM}</td><td class="w">${seisT}</td></tr></tbody></table>
-   <p class="mut">Ganas desde 3 aciertos. La columna Loto Más se suma si juegas Loto Más y aciertas la bola Más; si no sale, cobras solo el premio del Loto. Los de 6 son los acumulados del próximo sorteo, los mismos de la portada. El de 5 aciertos es un mínimo y puede subir. Premios menores se cobran en puntos de venta; cualquier monto, en oficinas de Leidsa.</p></div>
+   <p class="mut">La columna Loto Más se suma si juegas Loto Más y aciertas la bola Más; si no sale, cobras solo el premio del Loto. Los de 6 son los acumulados del próximo sorteo, los mismos de la portada. El de 5 aciertos es un mínimo y puede subir. Premios menores se cobran en puntos de venta; cualquier monto, en oficinas de Leidsa.</p></div>
   <p class="note">Con 1 jugada: 1 en 30 de sacar 3 o más, 1 en 3,838,380 de sacar los 6. Juega solo lo que puedas perder. Prohibido a menores.</p>
-  <p class="note">Fuente: portal de Leidsa, 21/12/2026. Leidsa no publica en su web los montos de 4 y 5 aciertos: el de 5 sale de su anuncio de febrero de 2024 y el de 4, de guías de loterías. Vale lo que diga Leidsa. <a style="color:var(--sign);font-weight:700" href="https://www.leidsa.com/play/draw/leidsa-loto" target="_blank" rel="noopener noreferrer">Ver reglas ↗</a></p>`;
+  <p class="note">Fuente: portal de Leidsa, 21/12/2026. Leidsa no publica en su web los montos de 3, 4 y 5 aciertos: el de 5 sale de su anuncio de febrero de 2024 y los de 3 y 4, de guías de loterías. Vale lo que diga Leidsa. <a style="color:var(--sign);font-weight:700" href="https://www.leidsa.com/play/draw/leidsa-loto" target="_blank" rel="noopener noreferrer">Ver reglas ↗</a></p>`;
 }
 const V={hoy,rec,gen:genV,gan:ganV,ayuda:ayudaV};
 let cur='hoy';try{cur=localStorage.getItem('ljm_tab')||'hoy'}catch(e){}
