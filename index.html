@@ -132,6 +132,7 @@ h2{font:400 21px/1.15 Bungee,Rubik,sans-serif;margin:6px 0 12px;color:var(--onwa
 .fz-premio small{font:700 12px Rubik,sans-serif;color:#E4002B;text-transform:uppercase;letter-spacing:.5px}
 .fz-premio b{font:400 clamp(26px,8vw,36px)/1.05 Bungee,sans-serif;color:#E4002B}
 .fz-premio span{font:700 14px Rubik,sans-serif}
+.fz-premio.chico{padding:6px 12px 8px;border-width:3px}.fz-premio.chico b{font-size:22px}.fz-premio.chico span{font-size:12px}.fz-premio.chico small{font-size:10.5px}
 @media(prefers-reduced-motion:reduce){.cage,.live .ball,.verd.win,.acu .am{animation:none!important}}
 /* pizarra de resultados */
 .board{background:#183B36;color:#F4F1EA;border:6px solid #7A4A22;border-radius:6px;padding:4px 12px;box-shadow:0 4px 0 #0003}
@@ -697,7 +698,7 @@ function show(v){
   if(v==='hoy'){tombola();notaAbajo();setTimeout(fiesta,450)}
 }
 // Fiesta de premio: si alguna jugada del último sorteo ganó, una balota sale de la tómbola y estalla
-// sobre el letrero rojo del sorteo con confeti y el premio ganado. Una vez por sesión y por sorteo.
+// en el espacio vacío al lado de la tómbola (sin tapar los letreros) con confeti y el premio ganado. Una vez por sesión y por sorteo.
 // Prueba: abrir la página con ?fiesta (la fuerza aunque no haya premio, con un premio de ejemplo).
 const FIESTA_FORZADA=/[?&]fiesta\b/.test(location.search);
 function premioMayorDelSorteo(){
@@ -718,16 +719,20 @@ function fiesta(){
   if(!p)return;
   const k='ljm_fiesta_'+p.f;
   if(!FIESTA_FORZADA){try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}}
-  const tom=document.querySelector('.g-cab .drum svg'),dest=document.querySelector('.g-cab .hora')||document.querySelector('.g-cab .acu');
-  if(!tom||!dest||!document.body.animate)return;
-  const a=tom.getBoundingClientRect(),b=dest.getBoundingClientRect();
-  if(!a.width||!b.width)return;
-  const x0=a.left+a.width/2,y0=a.top+a.height/2,x1=b.left+b.width/2,y1=b.top+b.height/2;
+  const dr=document.querySelector('.g-cab .drum'),tom=dr&&dr.querySelector('svg');
+  if(!tom||!document.body.animate)return;
+  const a=tom.getBoundingClientRect(),R=dr.getBoundingClientRect();
+  if(!a.width||!R.width)return;
+  // destino: el espacio vacío al lado de la tómbola (a la derecha del contador y del letrero), sin tapar los letreros
+  let der=a.right;dr.querySelectorAll('.cd,.cdl,.hora').forEach(e=>{if(!e.offsetParent)return;const rg=document.createRange();rg.selectNodeContents(e);const r=rg.getBoundingClientRect();if(r.width)der=Math.max(der,r.right)});
+  const hueco=R.right-der,enHueco=hueco>=110,chico=hueco<190;
+  const x0=a.left+a.width/2,y0=a.top+a.height/2,x1=enHueco?der+hueco/2:x0,y1=a.top+a.height/2;
+  const lim={izq:enHueco?der+6:R.left+2,der:R.right-4};
   const capa=document.createElement('div');capa.className='fz';capa.setAttribute('aria-hidden','true');document.body.appendChild(capa);
   const fin=()=>{capa.remove()};
   // 1) la balota sale de la tómbola, sube en arco y cae sobre el letrero
   const bola=document.createElement('span');bola.className='fz-bola';bola.style.left=x0+'px';bola.style.top=y0+'px';capa.appendChild(bola);
-  const dx=x1-x0,dy=y1-y0,alto=Math.min(-60,dy-90);
+  const dx=x1-x0,dy=y1-y0,alto=enHueco?Math.min(-60,dy-90):-110;
   bola.animate([
     {transform:'translate(-50%,-50%) scale(.3) rotate(0deg)',opacity:0},
     {transform:'translate(-50%,-50%) scale(1) rotate(90deg)',opacity:1,offset:.15},
@@ -754,7 +759,9 @@ function fiesta(){
     // 3) el premio aparece en el centro del letrero
     const t=document.createElement('div');t.className='fz-premio';t.style.left=x1+'px';t.style.top=y1+'px';
     t.innerHTML=`<small>${p.prueba?'Prueba · ':''}¡Ganaste!</small><b>${esc(p.monto)}</b><span>${esc(p.txt)}</span>`;
+    if(chico)t.classList.add('chico');
     capa.appendChild(t);capa.style.pointerEvents='auto';capa.onclick=fin;
+    {const w=t.offsetWidth;let cx=x1;cx=Math.max(lim.izq+w/2,Math.min(lim.der-w/2,cx));t.style.left=cx+'px'}
     t.animate([
       {transform:'translate(-50%,-50%) scale(0) rotate(-12deg)',opacity:0},
       {transform:'translate(-50%,-50%) scale(1.25) rotate(4deg)',opacity:1,offset:.35},
