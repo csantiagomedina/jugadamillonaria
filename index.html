@@ -221,6 +221,10 @@ nav button{font-size:clamp(10.5px,3.1vw,12.5px);white-space:nowrap}
  .hoyg h2{margin:2px 0 8px}
  .hoyg .tk{padding-top:12px;padding-bottom:18px;margin-bottom:10px}
  .hoyg .tk .dash{margin:9px 0}
+ /* el título «Tu jugada para este miércoles» cabe en una línea y la caja de WhatsApp sube a la primera pantalla */
+ .hoyg h2.tj{font-size:clamp(14px,4.4vw,21px)}
+ .hoyg .tk{padding-bottom:14px}
+ .hoyg .share{padding:10px 12px;margin-bottom:10px}.hoyg .share label{margin-bottom:5px}.hoyg .share small{margin-top:5px}
 }
 /* celular: barra flotante compacta, más estrecha y baja, con íconos más grandes (estilo Instagram) */
 @media(max-width:899.98px){
@@ -266,7 +270,7 @@ nav button{font-size:clamp(10.5px,3.1vw,12.5px);white-space:nowrap}
  nav button{min-height:44px;font-size:14.5px}
  main{padding:10px 20px 6px}
  .hoyg{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 20px;grid-template-areas:"cab jug res" "com jug res" "com av res";grid-template-rows:auto auto 1fr}
- .hoyg h2{font-size:18px;margin:0 0 6px}
+ .hoyg h2{font-size:18px;margin:0 0 6px}.hoyg h2.tj{font-size:clamp(13px,1.15vw,18px)}
  .hoyg .drum{grid-template-columns:100px minmax(0,1fr);gap:10px;margin-bottom:8px}.hoyg .drum svg{width:100px;height:100px}
  .hoyg .cd{font-size:30px}
  .hoyg .hora{margin-top:8px}
@@ -456,7 +460,7 @@ function hoy(){
   const P=objetivo(),[c,l]=cdText(),live=Date.now()-drawTime((S.sorteos[0]||{}).f)<48*36e5;
   const top=`<div class="g-cab">`+pozo()+`<div class="drum">${drum()}<div class="cdw"><div class="cd" id="cd">${c}</div><div class="cdl" id="cdl">${l}</div>
   ${P.f?`<div class="hora"><span>${(()=>{const d=String(DIAS[P.d]||P.d),c=d.slice(0,3);return `<span class="hd1">Sorteo ${esc(d)}</span><span class="hd2">Sorteo ${esc(c)}</span><span class="hd3">${esc(c.charAt(0).toUpperCase()+c.slice(1))}</span>`})()} ${esc(P.f.slice(0,5))}</span><b>9:00 PM</b></div>`:''}</div></div>
-  ${acumulado()}</div><div class="g-jug"><h2>${P.f?`Tu jugada para este ${esc(DIAS[P.d]||P.d)} ${esc(P.f.slice(0,5))}`:'Tus jugadas'}</h2>`+(P.jugadas.length?P.jugadas.map((p,i)=>ticket(p.t,i,p.n,p.m)).join('')+`</div><div class="g-com">`+shareBox('hoy'):`<p class="note">${P.f?`Las jugadas del ${esc(DIAS[P.d]||P.d)} ${esc(P.f.slice(0,5))} aún no están listas; salen el ${P.d==='Sáb'?'jueves':'domingo'}.`:'Las jugadas del próximo sorteo aún no están listas.'}</p></div><div class="g-com">`)+
+  ${acumulado()}</div><div class="g-jug"><h2 class="tj">${P.f?`Tu jugada para este ${esc(DIAS[P.d]||P.d)}`:'Tus jugadas'}</h2>`+(P.jugadas.length?P.jugadas.map((p,i)=>ticket(p.t,i,p.n,p.m)).join('')+`</div><div class="g-com">`+shareBox('hoy'):`<p class="note">${P.f?`Las jugadas del ${esc(DIAS[P.d]||P.d)} ${esc(P.f.slice(0,5))} aún no están listas; salen el ${P.d==='Sáb'?'jueves':'domingo'}.`:'Las jugadas del próximo sorteo aún no están listas.'}</p></div><div class="g-com">`)+
   `</div><div class="g-av"><p class="note">La balota roja es la Loto Más (1–12). Las dos jugadas no comparten números: así la probabilidad de que alguna saque 3+ aciertos es 6.7%, el máximo con 2 jugadas.</p>`+
   `<p class="legal" role="note"><b>18+</b><span>Aviso: estas jugadas son sugerencias para entretenimiento y no garantizan premios. Esta app no vende jugadas ni boletos y no tiene relación con Leidsa. Solo para mayores de 18 años; juega con responsabilidad.</span></p></div>`;
   const r=`<h2>${live?'¡Salió el sorteo!':'Último sorteo'}</h2>${resultado()}`+ultimoGanador();
