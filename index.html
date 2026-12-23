@@ -732,12 +732,17 @@ function fiesta(){
   const fin=()=>{capa.remove()};
   // 1) la balota sale de la tómbola, sube en arco y cae sobre el letrero
   const bola=document.createElement('span');bola.className='fz-bola';bola.style.left=x0+'px';bola.style.top=y0+'px';capa.appendChild(bola);
+  // PC: la balota de la animación mide igual que las balotas de la página (se mide la real); en celular queda como está
+  const pc=matchMedia('(min-width:900px)').matches,real=pc&&document.querySelector('.g-jug .ball:not(.s)');
+  const tam=real?real.getBoundingClientRect().width:0;
+  if(tam){bola.style.width=bola.style.height=tam+'px';bola.style.boxShadow=`inset 0 0 0 ${Math.max(2,Math.round(tam/11))}px #E4002B,0 4px 10px #0006`}
+  const sc=tam?[1,1,1]:[1,1.25,1.5];
   const dx=x1-x0,dy=y1-y0,alto=enHueco?Math.min(-60,dy-90):-110;
   bola.animate([
     {transform:'translate(-50%,-50%) scale(.3) rotate(0deg)',opacity:0},
-    {transform:'translate(-50%,-50%) scale(1) rotate(90deg)',opacity:1,offset:.15},
-    {transform:`translate(calc(-50% + ${dx*.5}px),calc(-50% + ${alto}px)) scale(1.25) rotate(300deg)`,offset:.55},
-    {transform:`translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px)) scale(1.5) rotate(540deg)`,opacity:1}
+    {transform:`translate(-50%,-50%) scale(${sc[0]}) rotate(90deg)`,opacity:1,offset:.15},
+    {transform:`translate(calc(-50% + ${dx*.5}px),calc(-50% + ${alto}px)) scale(${sc[1]}) rotate(300deg)`,offset:.55},
+    {transform:`translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px)) scale(${sc[2]}) rotate(540deg)`,opacity:1}
   ],{duration:900,easing:'cubic-bezier(.3,.7,.4,1)',fill:'forwards'}).onfinish=()=>{
     bola.remove();
     // 2) explosión: anillos, destellos y confeti de colores
