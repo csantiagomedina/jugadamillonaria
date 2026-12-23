@@ -102,8 +102,6 @@ h2{font:400 21px/1.15 Bungee,Rubik,sans-serif;margin:6px 0 12px;color:var(--onwa
 .verd{font:400 14px Bungee,sans-serif;padding:4px 10px;border-radius:12px;white-space:nowrap;background:#0001;color:var(--mut)}
 .verd.win{background:var(--ok);color:#fff}
 .rp .balls{grid-column:1/-1}
-.rp .vw{display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center}
-.rp .monto{font:700 13px Rubik,sans-serif;color:var(--ok);white-space:nowrap}
 .pozo{background:var(--sign);color:#1A1A1A;border:3px solid var(--red);border-radius:8px;padding:10px 14px;margin-bottom:16px;box-shadow:0 4px 0 #0003}
 .pzt{font:400 14px Bungee,sans-serif;color:var(--red)}
 .pz{display:flex;justify-content:space-between;gap:4px 10px;align-items:baseline;flex-wrap:wrap}
@@ -415,14 +413,14 @@ function resultado(){
   return `<div class="result ${live?'live':''}"><div class="rh"><b>Resultado ${esc(DIAS[d.d]||d.d)} ${esc(d.f.slice(0,5))}</b><span>${d.m?`Más ${p2(d.m)}`:''}</span></div>
   <div class="balls" style="margin-top:10px">${d.n.map(n=>ball(n)).join('')}${d.m?mas(d.m):''}</div>`+
   (js.length?js.map((j,i)=>{const h=hits(j.n,d.f),win=h.length>=3,mh=d.m&&j.m===d.m;
-    return `<div class="rp"><span class="nm">Tu jugada ${i+1}: ${h.length} acierto${h.length===1?'':'s'}${mh?' + Más':''}</span><span class="vw"><span class="verd ${win?'win':''}">${win?'¡PREMIO!':'Sin premio'}</span>${win?`<span class="monto">${esc(montoGanado(h.length,mh))}</span>`:''}</span>
+    return `<div class="rp"><span class="nm">Tu jugada ${i+1}: ${h.length} acierto${h.length===1?'':'s'}${mh?' + Más':''}</span><span class="verd ${win?'win':''}">${win?esc(montoGanado(h.length,mh)||'¡PREMIO!'):'Sin premio'}</span>
     <div class="balls">${j.n.map(n=>h.includes(n)?ball(n,'s hit'):ball(n,'s off')).join('')}${j.m?mas(j.m,'s'+(mh?'':' off')):''}</div></div>`}).join('')
    :`<p class="note" style="color:var(--mut);margin:10px 0 0">No jugaste en este sorteo.</p>`)+
   `<a class="oficial" href="${nro?'https://www.leidsa.com/results/Leidsa/Loto/1_'+nro:'https://www.leidsa.com/results'}" target="_blank" rel="noopener noreferrer">Ver sorteo oficial en leidsa.com ↗</a></div>`;
 }
-// Monto ganado por una jugada (Loto Más): mismos montos de la tabla de la ayuda.
+// Monto ganado por una jugada (Loto Más): mismos montos de la tabla de la ayuda. Va dentro del círculo que parpadea.
 function montoGanado(h,mh){
-  if(h>=6)return mh?'Premio mayor Loto + Más':'Premio mayor del Loto';
+  if(h>=6)return 'Premio mayor';
   const L={3:100,4:1000,5:50000}[h],M={3:1000,4:10000,5:500000}[h];if(!L)return'';
   return `RD$${(L+(mh?M:0)).toLocaleString('en-US')}`;
 }
