@@ -402,11 +402,11 @@ function ticket(t,i,nums,m,foot){
   return `<div class="tk"><div class="th"><span>BANCA · LOTO LEIDSA · <b class="tm">${esc(t)}</b></span><span>#0${i+1}</span></div><hr class="dash">
   <div class="balls">${nums.map(n=>ball(n)).join('')}${m?mas(m):''}</div>${foot?'<hr class="dash">'+foot:''}</div>`;
 }
-// Resultado del último sorteo con tus aciertos; parpadea hasta 2 días después del sorteo
+// Resultado del último sorteo con tus aciertos; el veredicto (¡PREMIO! / Sin premio) parpadea siempre
 function resultado(){
   const d=S.sorteos[0];if(!d)return'';
   const js=S.jugadas.filter(j=>j.f===d.f);
-  const live=Date.now()-drawTime(d.f)<48*36e5,nro=d.nro||'';
+  const live=true,nro=d.nro||''; // parpadea siempre, hasta que salga el resultado siguiente (pedido de Carlos, 23/12/2026)
   return `<div class="result ${live?'live':''}"><div class="rh"><b>Resultado ${esc(DIAS[d.d]||d.d)} ${esc(d.f.slice(0,5))}</b><span>${d.m?`Más ${p2(d.m)}`:''}</span></div>
   <div class="balls" style="margin-top:10px">${d.n.map(n=>ball(n)).join('')}${d.m?mas(d.m):''}</div>`+
   (js.length?js.map((j,i)=>{const h=hits(j.n,d.f),win=h.length>=3,mh=d.m&&j.m===d.m;
