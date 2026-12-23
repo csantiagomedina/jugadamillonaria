@@ -119,6 +119,19 @@ h2{font:400 21px/1.15 Bungee,Rubik,sans-serif;margin:6px 0 12px;color:var(--onwa
 @keyframes acu{50%{opacity:.35;transform:scale(1.04)}}
 @keyframes blink{to{visibility:hidden}}
 @keyframes glow{50%{transform:scale(1.08);box-shadow:inset 0 0 0 5px var(--c),0 0 0 4px var(--sign)}}
+/* fiesta de premio: balota que sale de la tómbola, explosión, confeti y el monto ganado */
+.fz{position:fixed;inset:0;z-index:60;pointer-events:none;overflow:hidden}
+.fz>*{position:absolute;will-change:transform,opacity}
+.fz-bola{width:46px;height:46px;border-radius:50%;background:radial-gradient(circle at 32% 28%,#fff 0 14%,#FFE27A 15% 45%,#FFC72C 46% 70%,#E0A800 71%);box-shadow:inset 0 0 0 4px #E4002B,0 6px 14px #0006}
+.fz-anillo{width:60px;height:60px;border-radius:50%;border:6px solid #FFC72C;box-shadow:0 0 18px #FFC72C}
+.fz-conf{width:10px;height:10px;border-radius:2px}
+.fz-conf.red{border-radius:50%}
+.fz-conf.cua{width:6px;height:14px}
+.fz-chispa{color:#FFF3B0;font-size:26px;line-height:1;text-shadow:0 0 10px #FFC72C}
+.fz-premio{display:flex;flex-direction:column;align-items:center;gap:2px;background:#FFC72C;color:#1A1A1A;border:4px solid #E4002B;border-radius:20px;padding:10px 22px 12px;box-shadow:0 8px 0 #0004,0 0 40px #FFC72Caa;text-align:center;white-space:nowrap;cursor:pointer}
+.fz-premio small{font:700 12px Rubik,sans-serif;color:#E4002B;text-transform:uppercase;letter-spacing:.5px}
+.fz-premio b{font:400 clamp(26px,8vw,36px)/1.05 Bungee,sans-serif;color:#E4002B}
+.fz-premio span{font:700 14px Rubik,sans-serif}
 @media(prefers-reduced-motion:reduce){.cage,.live .ball,.verd.win,.acu .am{animation:none!important}}
 /* pizarra de resultados */
 .board{background:#183B36;color:#F4F1EA;border:6px solid #7A4A22;border-radius:6px;padding:4px 12px;box-shadow:0 4px 0 #0003}
@@ -681,7 +694,76 @@ function show(v){
   const av=$('activarAv');if(av)av.onclick=activarAvisos;
   const pv=$('probarAv');if(pv)pv.onclick=()=>pedirAviso('probar');
   const dv=$('desactAv');if(dv)dv.onclick=desactivarAvisos;
-  if(v==='hoy'){tombola();notaAbajo()}
+  if(v==='hoy'){tombola();notaAbajo();setTimeout(fiesta,450)}
+}
+// Fiesta de premio: si alguna jugada del último sorteo ganó, una balota sale de la tómbola y estalla
+// sobre el letrero rojo del sorteo con confeti y el premio ganado. Una vez por sesión y por sorteo.
+// Prueba: abrir la página con ?fiesta (la fuerza aunque no haya premio, con un premio de ejemplo).
+const FIESTA_FORZADA=/[?&]fiesta\b/.test(location.search);
+function premioMayorDelSorteo(){
+  const d=S&&S.sorteos[0];if(!d)return null;
+  let mejor=null;
+  for(const j of S.jugadas.filter(x=>x.f===d.f)){
+    const h=hits(j.n,d.f).length,mh=!!(d.m&&j.m===d.m);if(h<3)continue;
+    const val=h*10+(mh?1:0);
+    if(!mejor||val>mejor.val)mejor={val,f:d.f,txt:`${h} aciertos${mh?' + Más':''}`,monto:montoGanado(h,mh)};
+  }
+  return mejor;
+}
+function fiesta(){
+  if(cur!=='hoy'||!S)return;
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  let p=premioMayorDelSorteo();
+  if(!p&&FIESTA_FORZADA)p={f:'prueba',txt:'3 aciertos',monto:'RD$100',prueba:true};
+  if(!p)return;
+  const k='ljm_fiesta_'+p.f;
+  if(!FIESTA_FORZADA){try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}}
+  const tom=document.querySelector('.g-cab .drum svg'),dest=document.querySelector('.g-cab .hora')||document.querySelector('.g-cab .acu');
+  if(!tom||!dest||!document.body.animate)return;
+  const a=tom.getBoundingClientRect(),b=dest.getBoundingClientRect();
+  if(!a.width||!b.width)return;
+  const x0=a.left+a.width/2,y0=a.top+a.height/2,x1=b.left+b.width/2,y1=b.top+b.height/2;
+  const capa=document.createElement('div');capa.className='fz';capa.setAttribute('aria-hidden','true');document.body.appendChild(capa);
+  const fin=()=>{capa.remove()};
+  // 1) la balota sale de la tómbola, sube en arco y cae sobre el letrero
+  const bola=document.createElement('span');bola.className='fz-bola';bola.style.left=x0+'px';bola.style.top=y0+'px';capa.appendChild(bola);
+  const dx=x1-x0,dy=y1-y0,alto=Math.min(-60,dy-90);
+  bola.animate([
+    {transform:'translate(-50%,-50%) scale(.3) rotate(0deg)',opacity:0},
+    {transform:'translate(-50%,-50%) scale(1) rotate(90deg)',opacity:1,offset:.15},
+    {transform:`translate(calc(-50% + ${dx*.5}px),calc(-50% + ${alto}px)) scale(1.25) rotate(300deg)`,offset:.55},
+    {transform:`translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px)) scale(1.5) rotate(540deg)`,opacity:1}
+  ],{duration:900,easing:'cubic-bezier(.3,.7,.4,1)',fill:'forwards'}).onfinish=()=>{
+    bola.remove();
+    // 2) explosión: anillos, destellos y confeti de colores
+    for(let i=0;i<3;i++){const r=document.createElement('span');r.className='fz-anillo';r.style.left=x1+'px';r.style.top=y1+'px';capa.appendChild(r);
+      r.animate([{transform:'translate(-50%,-50%) scale(.2)',opacity:.95},{transform:`translate(-50%,-50%) scale(${3+i*1.6})`,opacity:0}],{duration:650+i*180,delay:i*110,easing:'ease-out',fill:'forwards'})}
+    const colores=['#FFC72C','#E4002B','#1FA855','#00A3E0','#FF6FB5','#8E44FF','#FF8A00'];
+    for(let i=0;i<46;i++){
+      const c=document.createElement('span');c.className='fz-conf'+(i%3===0?' red':i%3===1?' cua':'');
+      c.style.left=x1+'px';c.style.top=y1+'px';c.style.background=colores[i%colores.length];capa.appendChild(c);
+      const ang=Math.random()*Math.PI*2,vel=90+Math.random()*170,tx=Math.cos(ang)*vel,ty=Math.sin(ang)*vel-60;
+      c.animate([
+        {transform:'translate(-50%,-50%) scale(1) rotate(0deg)',opacity:1},
+        {transform:`translate(calc(-50% + ${tx}px),calc(-50% + ${ty}px)) scale(1) rotate(${360+Math.random()*360}deg)`,opacity:1,offset:.55},
+        {transform:`translate(calc(-50% + ${tx*1.2}px),calc(-50% + ${ty+220}px)) scale(.6) rotate(${720+Math.random()*360}deg)`,opacity:0}
+      ],{duration:1500+Math.random()*700,easing:'cubic-bezier(.2,.6,.4,1)',fill:'forwards'});
+    }
+    for(let i=0;i<8;i++){const s=document.createElement('span');s.className='fz-chispa';s.textContent='✦';s.style.left=x1+'px';s.style.top=y1+'px';capa.appendChild(s);
+      const ang=i/8*Math.PI*2;s.animate([{transform:'translate(-50%,-50%) scale(.3)',opacity:1},{transform:`translate(calc(-50% + ${Math.cos(ang)*120}px),calc(-50% + ${Math.sin(ang)*90}px)) scale(1.4)`,opacity:0}],{duration:900,easing:'ease-out',fill:'forwards'})}
+    // 3) el premio aparece en el centro del letrero
+    const t=document.createElement('div');t.className='fz-premio';t.style.left=x1+'px';t.style.top=y1+'px';
+    t.innerHTML=`<small>${p.prueba?'Prueba · ':''}¡Ganaste!</small><b>${esc(p.monto)}</b><span>${esc(p.txt)}</span>`;
+    capa.appendChild(t);capa.style.pointerEvents='auto';capa.onclick=fin;
+    t.animate([
+      {transform:'translate(-50%,-50%) scale(0) rotate(-12deg)',opacity:0},
+      {transform:'translate(-50%,-50%) scale(1.25) rotate(4deg)',opacity:1,offset:.35},
+      {transform:'translate(-50%,-50%) scale(.95) rotate(-2deg)',offset:.55},
+      {transform:'translate(-50%,-50%) scale(1.05) rotate(0deg)',offset:.75},
+      {transform:'translate(-50%,-50%) scale(1)',opacity:1}
+    ],{duration:700,easing:'ease-out',fill:'forwards'});
+    t.animate([{opacity:1},{opacity:0}],{duration:450,delay:3200,fill:'forwards'}).onfinish=fin;
+  };
 }
 // Celular: la nota de la balota roja empieza justo debajo de la primera pantalla (de WhatsApp hacia arriba se ve todo).
 function notaAbajo(){
