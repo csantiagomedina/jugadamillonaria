@@ -101,6 +101,7 @@ h2{font:400 21px/1.15 Bungee,Rubik,sans-serif;margin:6px 0 12px;color:var(--onwa
 .rp .nm{font:700 14px Rubik,sans-serif}
 .verd{font:400 14px Bungee,sans-serif;padding:4px 10px;border-radius:12px;white-space:nowrap;background:#0001;color:var(--mut)}
 .verd.win{background:var(--ok);color:#fff}
+.vale{display:inline-block;margin:0 0 10px;padding:4px 12px;border-radius:12px;background:var(--sign);color:var(--ink);font:700 13.5px/1.3 Rubik,sans-serif;box-shadow:0 3px 0 #0003}
 .rp .balls{grid-column:1/-1}
 .pozo{background:var(--sign);color:#1A1A1A;border:3px solid var(--red);border-radius:8px;padding:10px 14px;margin-bottom:16px;box-shadow:0 4px 0 #0003}
 .pzt{font:400 14px Bungee,sans-serif;color:var(--red)}
@@ -456,7 +457,7 @@ function hoy(){
   const P=objetivo(),[c,l]=cdText(),live=Date.now()-drawTime((S.sorteos[0]||{}).f)<48*36e5;
   const top=`<div class="g-cab">`+pozo()+`<div class="drum">${drum()}<div class="cdw"><div class="cd" id="cd">${c}</div><div class="cdl" id="cdl">${l}</div>
   ${P.f?`<div class="hora"><span>${(()=>{const d=String(DIAS[P.d]||P.d),c=d.slice(0,3);return `<span class="hd1">Sorteo ${esc(d)}</span><span class="hd2">Sorteo ${esc(c)}</span><span class="hd3">${esc(c.charAt(0).toUpperCase()+c.slice(1))}</span>`})()} ${esc(P.f.slice(0,5))}</span><b>9:00 PM</b></div>`:''}</div></div>
-  ${acumulado()}</div><div class="g-jug"><h2>Tus jugadas</h2>`+(P.jugadas.length?P.jugadas.map((p,i)=>ticket(p.t,i,p.n,p.m)).join('')+`</div><div class="g-com">`+shareBox('hoy'):`<p class="note">${P.f?`Las jugadas del ${esc(DIAS[P.d]||P.d)} ${esc(P.f.slice(0,5))} aún no están listas; salen el ${P.d==='Sáb'?'jueves':'domingo'}.`:'Las jugadas del próximo sorteo aún no están listas.'}</p></div><div class="g-com">`)+
+  ${acumulado()}</div><div class="g-jug"><h2>Tus jugadas</h2>`+(P.jugadas.length?(P.f?`<p class="vale">Válidas para el sorteo del ${esc(DIAS[P.d]||P.d)} ${esc(P.f.slice(0,5))} · 9:00 PM</p>`:'')+P.jugadas.map((p,i)=>ticket(p.t,i,p.n,p.m)).join('')+`</div><div class="g-com">`+shareBox('hoy'):`<p class="note">${P.f?`Las jugadas del ${esc(DIAS[P.d]||P.d)} ${esc(P.f.slice(0,5))} aún no están listas; salen el ${P.d==='Sáb'?'jueves':'domingo'}.`:'Las jugadas del próximo sorteo aún no están listas.'}</p></div><div class="g-com">`)+
   `</div><div class="g-av"><p class="note">La balota roja es la Loto Más (1–12). Las dos jugadas no comparten números: así la probabilidad de que alguna saque 3+ aciertos es 6.7%, el máximo con 2 jugadas.</p>`+
   `<p class="legal" role="note"><b>18+</b><span>Aviso: estas jugadas son sugerencias para entretenimiento y no garantizan premios. Esta app no vende jugadas ni boletos y no tiene relación con Leidsa. Solo para mayores de 18 años; juega con responsabilidad.</span></p></div>`;
   const r=`<h2>${live?'¡Salió el sorteo!':'Último sorteo'}</h2>${resultado()}`+ultimoGanador();
