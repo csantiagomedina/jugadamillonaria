@@ -6,6 +6,7 @@ Este archivo lo actualiza la tarea programada "Loto Leidsa: validar sorteo + nue
 
 | Fecha | Día | Loto (6 números) | Más | Súper Más | Fuentes |
 |---|---|---|---|---|---|
+| 23/12/2026 | Mié | 09-13-22-34-35-38 | 06 | 10 | leidsa.com (sorteo 2122, resultados y portada; única fuente al validar) |
 | 19/12/2026 | Sáb | 03-11-14-28-29-34 | 06 | 03 | leidsa.com (sorteo 2121; única fuente al validar) |
 | 16/12/2026 | Mié | 08-17-20-28-31-38 | 01 | 02 | leidsa.com (sorteo 2120) |
 | 12/12/2026 | Sáb | 08-25-27-28-30-36 | 06 | 12 | revistamercado.do, elboletoganador.com, nacionalloteria.com |
@@ -25,6 +26,8 @@ Este archivo lo actualiza la tarea programada "Loto Leidsa: validar sorteo + nue
 
 | Sorteo | Jugada | Números | Más | Aciertos | Más acertada | Premio |
 |---|---|---|---|---|---|---|
+| 23/12/2026 | 1 Consecutivos | 10-11-22-26-31-35 | 04 | 2 (22, 35) | No | No |
+| 23/12/2026 | 2 Expansión | 07-09-21-24-32-37 | 09 | 1 (09) | No | No |
 | 19/12/2026 | 1 Consecutivos | 03-10-11-22-28-40 | 02 | 3 (03, 11, 28) | No | Sí (3 aciertos; Leidsa no lo confirma en su página) |
 | 19/12/2026 | 2 Expansión | 04-07-13-21-30-37 | 04 | 0 | No | No |
 | 16/12/2026 | 1 Consecutivos | 07-10-22-23-32-35 | 05 | 0 | No | No |
@@ -48,8 +51,8 @@ Este archivo lo actualiza la tarea programada "Loto Leidsa: validar sorteo + nue
 
 | Sorteo | Jugada | Números | Más |
 |---|---|---|---|
-| 23/12/2026 | 1 Consecutivos | 10-11-22-26-31-35 | 04 |
-| 23/12/2026 | 2 Expansión | 07-09-21-24-32-37 | 09 |
+| 26/12/2026 | 1 Consecutivos | 04-12-19-21-22-33 | 03 |
+| 26/12/2026 | 2 Expansión | 08-13-20-29-31-39 | 06 |
 
 ## Notas
 
@@ -67,3 +70,5 @@ Este archivo lo actualiza la tarea programada "Loto Leidsa: validar sorteo + nue
 - 19/12/2026: semilla 441170949
 - 19/12/2026: resultado leído en leidsa.com (sorteo 2121, página de resultados y portada): 03-11-14-28-29-34, Más 06, Súper Más 03. Otras fuentes aún no lo tenían al validar (20/12 9:45 AM). Loto subió de 22 a 25 millones: no hubo ganador del Loto.
 - 23/12/2026: semilla 461155297
+- 23/12/2026: resultado leído en leidsa.com (sorteo 2122, página de resultados y portada): 09-13-22-34-35-38, Más 06, Súper Más 10. Otras fuentes aún no lo tenían al validar (23/12 11:55 PM). A esa hora la portada seguía en Loto 25 millones (sin actualizar tras el sorteo).
+- 26/12/2026: semilla 618411935
