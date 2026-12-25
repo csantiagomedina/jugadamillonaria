@@ -1,6 +1,6 @@
 // Service worker de La Jugada Millonaria: abre sin conexión y permite instalarla como app.
 // Cambia VERSION cuando cambie index.html para que los teléfonos tomen la versión nueva.
-const VERSION = 'ljm-v79';
+const VERSION = 'ljm-v80';
 const BASE = ['./', 'index.html', 'privacidad.html', 'acerca.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'notif-icon-192.png', 'badge-96.png'];
 
 self.addEventListener('install', e => {
@@ -102,7 +102,7 @@ function armarAviso(d) {
     f: s.f,
     titulo: gano ? `🎉 ¡Ganaste! Loto del ${fecha}` : `Loto del ${fecha}: ${mejor ? 'acertaste ' + mejor + ', sin premio' : 'sin aciertos'}`,
     cuerpo: `Salió ${s.n.map(p2).join('-')}${mas ? ' · Más ' + p2(mas) : ''}\n` + lineas.join('\n') +
-      (gano ? '\nSegún las guías el Loto paga desde 3 aciertos; confírmalo en leidsa.com.' : '')
+      (gano ? '\nLeidsa paga desde 3 aciertos; confirma el monto en leidsa.com.' : '')
   };
 }
 

@@ -633,6 +633,7 @@ function genV(){
 let misJ=[],revSel='',revOut=null;
 try{misJ=(JSON.parse(localStorage.getItem('ljm_mis')||'[]')||[]).filter(j=>Array.isArray(j.n)&&j.n.length===6).slice(0,30)}catch(e){misJ=[]}
 const guardarMis=()=>{try{localStorage.setItem('ljm_mis',JSON.stringify(misJ))}catch(e){}};
+const diaDe=x=>DIAS[x.d]||({3:'miércoles',6:'sábado'})[new Date(drawTime(x.f)-5*36e5).getUTCDay()]||'';
 const sorteosRev=()=>{const m=new Map();[...S.sorteos,...HC.sorteos].forEach(d=>{if(!m.has(d.f))m.set(d.f,d)});return[...m.values()].sort((a,b)=>drawTime(b.f)-drawTime(a.f)).slice(0,30)};
 function leerJugada(txt){
   const n=String(txt||'').split(/\D+/).filter(Boolean).map(Number);
@@ -652,11 +653,11 @@ function revisarV(){
   return `<h2 style="margin-top:26px">Revisa tu jugada</h2><div class="rev">
    <label for="revN">Tus 6 números (del 1 al 40)</label><input id="revN" type="text" inputmode="decimal" autocomplete="off" placeholder="04 12 19 21 22 33">
    <div class="fila2"><div><label for="revM">Bola Más (si jugaste Loto Más)</label><input id="revM" type="text" inputmode="numeric" autocomplete="off" placeholder="1 al 12"></div>
-   <div><label for="revS">Sorteo</label><select id="revS">${ss.map(x=>`<option value="${esc(x.f)}"${x.f===revSel?' selected':''}>${esc(DIAS[x.d]||x.d)} ${esc(x.f)}</option>`).join('')}</select></div></div>
+   <div><label for="revS">Sorteo</label><select id="revS">${ss.map(x=>`<option value="${esc(x.f)}"${x.f===revSel?' selected':''}>${esc(diaDe(x))} ${esc(x.f)}</option>`).join('')}</select></div></div>
    <button class="btn" id="revGo" type="button">Revisar</button>
    ${gens.length?`<button class="lnk" id="revGen" type="button">Revisar las ${gens.length} que generé</button>`:''}
    <div id="revR" role="status">${revOut||''}</div></div>
-   <div class="res-s">Resultado ${esc(DIAS[d.d]||d.d)} ${esc(d.f.slice(0,5))}: <span class="balls">${d.n.map(x=>ball(x,'s')).join('')}${d.m?mas(d.m,'s'):''}</span></div>`+
+   <div class="res-s">Resultado ${esc(diaDe(d))} ${esc(d.f.slice(0,5))}: <span class="balls">${d.n.map(x=>ball(x,'s')).join('')}${d.m?mas(d.m,'s'):''}</span></div>`+
   (misJ.length?`<h3 class="h3m">Guardadas en este teléfono</h3>`+misJ.map((j,i)=>`<div class="mis">${veredicto(j.n,j.m,d)}<button class="x" type="button" data-borra="${i}" aria-label="Borrar jugada guardada">×</button></div>`).join(''):'')+
   `<p class="note">Los montos son los de la tabla de la ayuda. Las jugadas que guardes quedan solo en este teléfono; no se envían a ningún lado. Confirma siempre con tu boleto en Leidsa.</p>`;
 }
