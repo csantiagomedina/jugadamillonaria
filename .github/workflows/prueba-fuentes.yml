@@ -1,0 +1,41 @@
+name: Prueba de fuentes (temporal)
+on:
+  push:
+    branches: ["claude/**"]
+    paths: [".github/workflows/prueba-fuentes.yml"]
+permissions:
+  contents: write
+jobs:
+  probar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Probar fuentes
+        run: |
+          mkdir -p prueba
+          UA="Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Mobile Safari/537.36"
+          i=0
+          for u in \
+            "https://www.leidsa.com/results/Leidsa/Loto/1_2122" \
+            "https://www.leidsa.com/" \
+            "https://loteriasdominicanas.com/leidsa/loto" \
+            "https://loteriasdominicanas.com/leidsa" \
+            "https://www.conectate.com.do/loterias/leidsa" \
+            "https://enloteria.com/resultados/leidsa/loto" \
+            "https://www.loteriadominicana.com.do/leidsa" \
+            "https://revistamercado.do/?s=resultados+leidsa" \
+            ; do
+            i=$((i+1))
+            code=$(curl -sL -m 25 -A "$UA" -o prueba/$i.html -w "%{http_code}" "$u" || echo ERR)
+            echo "$i $code $(wc -c < prueba/$i.html 2>/dev/null) $u" >> prueba/resumen.txt
+            head -c 300000 prueba/$i.html > prueba/$i.tmp && mv prueba/$i.tmp prueba/$i.html
+          done
+          cat prueba/resumen.txt
+      - name: Guardar
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add prueba
+          git commit -m "Prueba de fuentes desde GitHub"
+          git push
