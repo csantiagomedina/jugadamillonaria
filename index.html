@@ -630,7 +630,9 @@ function genV(){
   `<p class="note">Todas las combinaciones tienen la misma probabilidad: 1 en 3,838,380 para los 6. Los filtros no la aumentan. Juega con responsabilidad.</p>`;
 }
 // Revisa tu jugada: cualquier jugada (generada aquí o no) contra un sorteo. Las guardadas quedan solo en este teléfono.
-let misJ=[],revSel='',revOut=null;
+let misJ=[],revSel='',revOut=null,revTxt='',revMv='';
+// Revisa tu jugada: cada 2 dígitos pone un espacio (09 13 22 34 35 38), máximo 6 números
+const parejas=v=>String(v||'').replace(/\D/g,'').slice(0,12).replace(/(\d{2})(?=\d)/g,'$1 ');
 try{misJ=(JSON.parse(localStorage.getItem('ljm_mis')||'[]')||[]).filter(j=>Array.isArray(j.n)&&j.n.length===6).slice(0,30)}catch(e){misJ=[]}
 const guardarMis=()=>{try{localStorage.setItem('ljm_mis',JSON.stringify(misJ))}catch(e){}};
 const diaDe=x=>DIAS[x.d]||({3:'miércoles',6:'sábado'})[new Date(drawTime(x.f)-5*36e5).getUTCDay()]||'';
@@ -651,8 +653,8 @@ function revisarV(){
   const d=ss.find(x=>x.f===revSel);
   const gens=Array.isArray(gen)?gen:[];
   return `<h2 style="margin-top:26px">Revisa tu jugada</h2><div class="rev">
-   <label for="revN">Tus 6 números (del 1 al 40)</label><input id="revN" type="text" inputmode="decimal" autocomplete="off" placeholder="04 12 19 21 22 33">
-   <div class="fila2"><div><label for="revM">Bola Más (si jugaste Loto Más)</label><input id="revM" type="text" inputmode="numeric" autocomplete="off" placeholder="1 al 12"></div>
+   <label for="revN">Tus 6 números (del 1 al 40)</label><input id="revN" type="text" inputmode="numeric" autocomplete="off" maxlength="17" placeholder="04 12 19 21 22 33" value="${esc(revTxt)}">
+   <div class="fila2"><div><label for="revM">Bola Más (si jugaste Loto Más)</label><input id="revM" type="text" inputmode="numeric" autocomplete="off" maxlength="2" placeholder="1 al 12" value="${esc(revMv)}"></div>
    <div><label for="revS">Sorteo</label><select id="revS">${ss.map(x=>`<option value="${esc(x.f)}"${x.f===revSel?' selected':''}>${esc(diaDe(x))} ${esc(x.f)}</option>`).join('')}</select></div></div>
    <button class="btn" id="revGo" type="button">Revisar</button>
    ${gens.length?`<button class="lnk" id="revGen" type="button">Revisar las ${gens.length} que generé</button>`:''}
@@ -662,9 +664,10 @@ function revisarV(){
   `<p class="note">Los montos son los de la tabla de la ayuda. Las jugadas que guardes quedan solo en este teléfono; no se envían a ningún lado. Confirma siempre con tu boleto en Leidsa.</p>`;
 }
 function revisar(){
-  const n=leerJugada(($('revN')||{}).value),mv=(($('revM')||{}).value||'').trim(),m=mv?+mv:0;
+  revTxt=parejas(($('revN')||{}).value);revMv=(($('revM')||{}).value||'').replace(/\D/g,'').slice(0,2);
+  const n=leerJugada(revTxt),mv=revMv,m=mv?+mv:0;
   const d=sorteosRev().find(x=>x.f===revSel);if(!d)return;
-  if(!n){revOut=`<div class="warn">Escribe 6 números distintos del 1 al 40, separados por espacio o coma.</div>`;show('gen');return}
+  if(!n){revOut=`<div class="warn">Escribe 6 números distintos del 1 al 40, con 2 dígitos cada uno (el 9 es 09).</div>`;show('gen');return}
   if(mv&&!(Number.isInteger(m)&&m>=1&&m<=12)){revOut=`<div class="warn">La bola Más va del 1 al 12.</div>`;show('gen');return}
   revOut=veredicto(n,m,d)+`<button class="lnk" id="revSave" type="button" data-n="${n.join(',')}" data-m="${m||''}">Guardar en este teléfono</button>`;show('gen');
 }
@@ -770,7 +773,12 @@ function show(v){
   const g=$('go');if(g)g.onclick=generar;
   document.querySelectorAll('[data-gn]').forEach(b=>b.onclick=()=>{genN=+b.dataset.gn;try{localStorage.setItem('ljm_genn',genN)}catch(e){};gen=null;show('gen')});
   const rg=$('revGo');if(rg)rg.onclick=revisar;
-  const rn=$('revN');if(rn)rn.onkeydown=e=>{if(e.key==='Enter')revisar()};
+  const rn=$('revN');if(rn){rn.onkeydown=e=>{if(e.key==='Enter')revisar()};
+    rn.oninput=e=>{let f=parejas(rn.value);const d=f.replace(/\D/g,'');
+      // al completar 2 dígitos pone el espacio enseguida (no al borrar, para poder corregir)
+      if(!/^delete/.test(e.inputType||'')&&d.length%2===0&&d.length>0&&d.length<12)f+=' ';
+      if(f!==rn.value){rn.value=f;rn.setSelectionRange(f.length,f.length)}revTxt=f.trim()}}
+  const rm=$('revM');if(rm)rm.oninput=()=>{const f=rm.value.replace(/\D/g,'').slice(0,2);if(f!==rm.value)rm.value=f;revMv=f};
   const rs=$('revS');if(rs)rs.onchange=()=>{revSel=rs.value;revOut=null;show('gen')};
   const rgg=$('revGen');if(rgg)rgg.onclick=revisarGen;
   const sv=$('revSave');if(sv)sv.onclick=()=>{const n=sv.dataset.n.split(',').map(Number),m=+sv.dataset.m||0;
