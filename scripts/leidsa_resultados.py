@@ -10,10 +10,10 @@ Imprime una lista JSON, del más reciente al más viejo:
   [{"f": "DD/MM/AAAA", "n": [..6..], "m": Más, "s": Súper Más, "nro": 2122}]
 Sale con código != 0 si no pudo leer nada o si un sorteo no cuadra.
 """
-import json, re, sys, urllib.request
+import json, re, sys, urllib.error, urllib.request
 from datetime import datetime, timedelta, timezone
 
-URL = "https://www.leidsa.com/results/Leidsa/Loto"
+BASE = "https://www.leidsa.com/results/Leidsa/Loto/1_"
 RD = timezone(timedelta(hours=-4))  # República Dominicana, sin horario de verano
 UA = "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Mobile Safari/537.36"
 PATRON = re.compile(
@@ -22,10 +22,30 @@ PATRON = re.compile(
     r'"bonusDraws":\[\{"drawnValues":\[(\d+)\]\},\{"drawnValues":\[(\d+)\]\}\]')
 
 
+def ultimo_nro():
+    try:
+        s = json.load(open("data/historial/sorteos.json", encoding="utf-8"))["sorteos"]
+        return max(x["nro"] for x in s if isinstance(x.get("nro"), int))
+    except (OSError, ValueError, KeyError):
+        return 2122
+
+
 def descargar():
-    req = urllib.request.Request(URL, headers={"User-Agent": UA, "Accept-Language": "es-DO,es;q=0.9"})
-    with urllib.request.urlopen(req, timeout=40) as r:
-        return r.read().decode("utf-8", "replace")
+    """La página de cada sorteo trae también los ~100 sorteos anteriores. Prueba el que
+    toca (último + 1), por si va un sorteo atrasado (+2), y el último ya conocido."""
+    n = ultimo_nro()
+    for nro in (n + 1, n + 2, n):
+        req = urllib.request.Request(BASE + str(nro), headers={"User-Agent": UA, "Accept-Language": "es-DO,es;q=0.9"})
+        try:
+            with urllib.request.urlopen(req, timeout=40) as r:
+                html = r.read().decode("utf-8", "replace")
+        except urllib.error.HTTPError as e:
+            print(f"leidsa.com sorteo {nro}: HTTP {e.code}", file=sys.stderr)
+            continue
+        if PATRON.search(html.replace('\\"', '"')):
+            print(f"leidsa.com: leída la página del sorteo {nro}", file=sys.stderr)
+            return html
+    sys.exit("ERROR: leidsa.com no devolvió resultados del Loto")
 
 
 def main():

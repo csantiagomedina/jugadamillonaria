@@ -1,4 +1,4 @@
-name: Prueba de las mejoras (temporal)
+name: Prueba de las mejoras (temporal) v2
 on:
   push:
     branches: ["claude/**"]
