@@ -13,9 +13,9 @@ App móvil con el histórico del Loto Leidsa (6/40), las jugadas del próximo so
 | `historico_a_datos.py` | Genera `datos.json` desde el histórico: `python3 historico_a_datos.py historico_loto.md datos.json`. Así la app muestra siempre las mismas jugadas que la tarea programada. |
 | `manifest.webmanifest`, `icon-*.png` | Para instalarla como app |
 | `sw.js` | Abre la app sin conexión con los últimos datos guardados. Sube `VERSION` dentro del archivo cuando cambies `index.html`. |
-| `data/historial/` | Histórico central: `sorteos.json` (resultados oficiales de leidsa.com) y `jugadas.json` (jugadas del sistema de cada sorteo, con aciertos). El generador de la app lo lee. |
-| `.github/workflows/historial.yml` | Tarea de GitHub: después de cada sorteo (mié y sáb) lee el resultado en leidsa.com y actualiza el histórico. Se puede correr a mano en Actions → Histórico del Loto (con "todo" lee todos los sorteos que ofrece Leidsa). |
-| `scripts/` | `leidsa_loto.py` lee los resultados de leidsa.com; `actualizar_historial.py` los agrega al histórico. |
+| `data/historial/` | Histórico central: `sorteos.json` (resultados oficiales de leidsa.com) y `jugadas.json` (jugadas del sistema de cada sorteo, con aciertos). El generador de la app y `generador_loto.py` lo usan para no repetir combinaciones que ya salieron. |
+| `.github/workflows/historial.yml` | Tarea de GitHub «Publicar sorteo del Loto»: la noche del sorteo (mié y sáb, 9:40 PM a 12:40 AM, y respaldo a la mañana) lee el resultado en leidsa.com, valida las 2 jugadas, genera las del próximo sorteo, actualiza la página y avisa por Telegram. Se puede correr a mano en Actions. |
+| `scripts/` | `leidsa_resultados.py` lee los resultados de leidsa.com sin navegador; `publicar_sorteo.py` valida y genera en `historico_loto.md`; `actualizar_historial.py` actualiza `data/historial/`; `aviso_telegram.py` manda el aviso. |
 | `.nojekyll` | Le dice a GitHub Pages que sirva los archivos tal cual |
 
 ## Publicarla en línea (GitHub Pages)
@@ -23,6 +23,14 @@ App móvil con el histórico del Loto Leidsa (6/40), las jugadas del próximo so
 1. Sube estos archivos a la raíz del repositorio.
 2. En el repositorio: **Settings → Pages → Branch: `main` / `(root)` → Save**.
 3. En un minuto queda en `https://<tu-usuario>.github.io/jugada-millonaria/`.
+
+## Avisos por Telegram (opcional)
+
+1. En Telegram, habla con **@BotFather**, escribe `/newbot` y copia el token que te da.
+2. Crea un canal, agrega el bot como administrador con permiso para publicar.
+3. En el repositorio: **Settings → Secrets and variables → Actions → New repository secret**:
+   `TELEGRAM_BOT_TOKEN` = el token, y `TELEGRAM_CHAT_ID` = `@nombre_del_canal` (o el número del chat).
+4. Desde el próximo sorteo, la tarea de GitHub manda el resultado y las jugadas nuevas al canal. Sin esos secretos, no manda nada.
 
 ## Formato de `datos.json`
 
@@ -35,7 +43,7 @@ App móvil con el histórico del Loto Leidsa (6/40), las jugadas del próximo so
 }
 ```
 
-`sorteos` y `jugadas` van del más reciente al más antiguo. `m` = Loto Más, `s` = Súper Más, `nro` = número de sorteo en leidsa.com (opcionales).
+`sorteos` y `jugadas` van del más reciente al más antiguo. `m` = Loto Más, `nro` = número de sorteo en leidsa.com (opcionales). `s` (Súper Más) se guarda en los datos, pero la página no lo muestra.
 
 ---
 

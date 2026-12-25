@@ -166,6 +166,24 @@ h2{font:400 21px/1.15 Bungee,Rubik,sans-serif;margin:6px 0 12px;color:var(--onwa
 .avisos button+button{margin-left:-2px}
 .avisos button{border:0;border-radius:18px;background:var(--sign);color:#1A1A1A;font:700 13.5px Rubik,sans-serif;padding:8px 14px;cursor:pointer;min-height:36px}
 .warn{background:#0003;border-radius:8px;padding:8px 12px;font-size:13.5px;margin-bottom:12px}
+/* Generar: cuántas jugadas y Revisa tu jugada */
+.cant{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 10px;font:700 13.5px Rubik,sans-serif}
+.cant span{margin-right:4px}
+.cant button{min-width:42px;min-height:40px;border:2px solid var(--sign);border-radius:20px;background:transparent;color:var(--onwall);font:700 15px Rubik,sans-serif;cursor:pointer}
+.cant button[aria-pressed="true"]{background:var(--sign);color:#1A1A1A}
+.rev{background:#0003;border-radius:12px;padding:12px;margin:0 0 12px;max-width:560px}
+.rev label{display:block;font:700 13.5px Rubik,sans-serif;margin:0 0 6px}
+.rev input,.rev select{width:100%;min-height:46px;border:2px solid var(--sign);border-radius:23px;background:var(--paper);color:var(--ink);padding:0 14px;font:700 16px 'Space Mono',monospace;margin:0 0 10px;box-sizing:border-box}
+.rev select{font:700 15px Rubik,sans-serif}
+.rev .fila2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.rev .btn{margin-bottom:8px}
+.rev .rp{background:var(--paper);color:var(--ink);border-radius:10px;padding:10px;margin:8px 0 0}
+.lnk{border:0;background:none;color:var(--sign);font:700 14px Rubik,sans-serif;text-decoration:underline;cursor:pointer;padding:8px 0;min-height:40px}
+.res-s{font:700 13px Rubik,sans-serif;margin:0 0 10px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.h3m{font:700 15px Rubik,sans-serif;margin:14px 0 6px}
+.mis{position:relative}.mis .rp{background:var(--paper);color:var(--ink);border-radius:10px;padding:10px 40px 10px 10px;margin:0 0 8px}
+.mis .x{position:absolute;top:6px;right:6px;width:34px;height:34px;border:0;border-radius:50%;background:#0001;color:var(--ink);font:700 18px Rubik,sans-serif;cursor:pointer}
+.mini{font:700 12px Rubik,sans-serif;margin:10px 0 -4px}
 /* compartir por WhatsApp (pestaña Generar) */
 .share{background:#0003;border-radius:12px;padding:12px;margin:0 0 14px;max-width:560px}
 .share label{display:block;font:700 13.5px Rubik,sans-serif;margin-bottom:6px}
@@ -502,6 +520,8 @@ function rec(){
 // Generador: mismos filtros que generador_loto.py
 const rnd=k=>{const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%k};
 const sample=()=>{const p=[...Array(40)].map((_,i)=>i+1);for(let i=39;i>0;i--){const j=rnd(i+1);[p[i],p[j]]=[p[j],p[i]]}return p.slice(0,6).sort((a,b)=>a-b)};
+// 6 números al azar de un grupo dado (jugadas de cobertura: solo números que no se han usado)
+const sampleDe=g=>{const p=[...g];for(let i=p.length-1;i>0;i--){const j=rnd(i+1);[p[i],p[j]]=[p[j],p[i]]}return p.slice(0,6).sort((a,b)=>a-b)};
 const consec=s=>s.slice(1).filter((n,i)=>n-s[i]===1).length;
 function ctx(){
   const last=new Set(S.sorteos[0].n),prev=new Set((S.sorteos[1]||{n:[]}).n),hist=new Set([...S.sorteos,...HC.sorteos].map(d=>d.n.join()));
@@ -528,7 +548,7 @@ function ok(s,X){
   return 1;
 }
 // Busca 8 candidatas válidas y se queda con la que usa los números menos repetidos en las jugadas del sistema
-function find(c,X,K=8){let best=null,bs=1e9,k=0;for(let i=0;i<400000&&k<K;i++){const s=sample();if(ok(s,X)&&c(s)){k++;const sc=s.reduce((a,n)=>a+X.uso[n],0);if(sc<bs){bs=sc;best=s}}}return best}
+function find(c,X,K=8,pool){let best=null,bs=1e9,k=0;for(let i=0;i<400000&&k<K;i++){const s=pool?sampleDe(pool):sample();if(ok(s,X)&&c(s)){k++;const sc=s.reduce((a,n)=>a+X.uso[n],0);if(sc<bs){bs=sc;best=s}}}return best}
 // Histórico central del repositorio: data/historial/sorteos.json y jugadas.json (lo actualiza la tarea de GitHub)
 let HC={sorteos:[],jugadas:[]};
 async function cargarHistorial(){
@@ -541,12 +561,26 @@ async function cargarHistorial(){
     if(cur==='gen'||cur==='gan'||(cur==='hoy'&&GN))show(cur);
   }catch(e){}
 }
-let gen=null;
+let gen=null,genN=2;try{genN=Math.min(6,Math.max(2,+localStorage.getItem('ljm_genn')||2))}catch(e){}
+// Nombre de cada jugada: las 2 de siempre y, desde la 3, jugadas de cobertura
+const genT=i=>i===0?'Consecutivos':i===1?'Expansión':'Cobertura '+(i+1);
+// Probabilidad de que al menos una saque 3+ aciertos con N jugadas sin números en común (cálculo exacto)
+const P3={2:'6.7%',3:'10.0%',4:'13.3%',5:'16.6%',6:'19.9%'};
+let genSep=true;
 function generar(){
   const X=ctx();
   const j1=find(s=>consec(s)===1&&s.some(n=>X.cold.includes(n%10)),X)||find(s=>consec(s)===1,X);
   const j2=j1&&find(s=>consec(s)===0&&!s.some(n=>j1.includes(n)),X);
-  gen=j1&&j2?[[j1,1+rnd(12)],[j2,1+rnd(12)]]:'err';show('gen');
+  if(!j1||!j2){gen='err';show('gen');return}
+  const js=[j1,j2];genSep=true;
+  // Cobertura: cada jugada nueva usa solo números que ninguna otra tiene; si no se puede, comparte como mucho 1 con cada una
+  while(js.length<genN){
+    const usados=new Set(js.flat()),libres=[...Array(40)].map((_,i)=>i+1).filter(n=>!usados.has(n));
+    let j=find(s=>true,X,4,libres);
+    if(!j){j=find(s=>js.every(p=>s.filter(n=>p.includes(n)).length<=1),X,4);if(j)genSep=false}
+    if(!j)break;js.push(j);
+  }
+  gen=js.map(s=>[s,1+rnd(12)]);show('gen');
 }
 // Compartir jugadas por WhatsApp (Generar y Jugadas). El número no se guarda en ningún lado.
 // Países: código ISO, código de marcar y nombre. Los 10 primeros van arriba; el resto, en orden alfabético.
@@ -570,7 +604,7 @@ const shareBox=k=>`<div class="share"><label for="waTel-${k}">Compartir por What
    <button id="waBtn-${k}" type="button" aria-label="Compartir por WhatsApp" title="Compartir por WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3z"/></svg></button></div>
    <small>Escoge el país y escribe el número, o déjalo vacío para escoger el contacto en WhatsApp. No se guarda.</small></div>`;
 function compartirWA(k){
-  const js=k==='hoy'?(S.proximo.jugadas||[]).map(p=>({n:p.n,m:p.m,t:p.t})):Array.isArray(gen)?gen.map((g,i)=>({n:g[0],m:g[1],t:i?'Expansión':'Consecutivos'})):[];
+  const js=k==='hoy'?(S.proximo.jugadas||[]).map(p=>({n:p.n,m:p.m,t:p.t})):Array.isArray(gen)?gen.map((g,i)=>({n:g[0],m:g[1],t:genT(i)})):[];
   if(!js.length)return;
   const tel=numeroWA(k);
   if(tel&&(tel.length<8||tel.length>15)){alert('Revisa el número: escoge el país y escribe el número completo.');return}
@@ -583,14 +617,59 @@ function compartirWA(k){
 }
 function genV(){
   const checks=['suma 105–141','pares 2–4','bajos 2–4','máx 2/década','sin escaleras','uno >31','máx 1 repetido','nunca salió','nueva vs. histórico'];
-  return `<h2>Gira la tómbola</h2><button class="btn" id="go">Generar 2 jugadas</button>`+
-  (gen==='err'?`<div class="tk">No se encontró combinación. Vuelve a intentar.</div>`:gen?`<div class="tks">`+gen.map((g,i)=>ticket(i?'Expansión':'Consecutivos',i,g[0],g[1],
+  const cant=`<div class="cant" role="group" aria-label="Cuántas jugadas"><span>¿Cuántas jugadas?</span>${[2,3,4,5,6].map(n=>`<button type="button" data-gn="${n}" aria-pressed="${n===genN}">${n}</button>`).join('')}</div>`;
+  const faltan=Array.isArray(gen)&&gen.length<genN;
+  return `<h2>Gira la tómbola</h2>${cant}<button class="btn" id="go">Generar ${genN} jugadas</button>`+
+  (gen==='err'?`<div class="tk">No se encontró combinación. Vuelve a intentar.</div>`:gen?`<div class="tks">`+gen.map((g,i)=>ticket(genT(i),i,g[0],g[1],
    `<div class="chk">${checks.map(c=>`<span>✓ ${c}</span>`).join('')}</div>`)).join('')+`</div>`+
   shareBox('gen')+
-  `<p class="note">Sin números en común entre las dos. Estas no se guardan ni se comparan con el sorteo: las oficiales están en la pestaña Jugadas.</p>`:
-  `<p class="note">Usa los mismos filtros que la tarea automática, con los 5 sorteos más recientes (último: ${esc(S.sorteos[0].f)}). Terminaciones menos vistas: ${ctx().cold.join(', ')}.</p>`+
+  `<p class="note">${faltan?`Solo salieron ${gen.length} jugadas que cumplen todos los filtros. Vuelve a intentar para más. `:''}${genSep?`Ninguna comparte números con otra: con ${gen.length} jugadas así, la probabilidad de que alguna saque 3 o más aciertos es ${P3[gen.length]}.`:'Comparten como mucho 1 número entre sí.'} Cada jugada de más suma lo mismo que cuesta: no hay truco para el premio mayor. Abajo puedes revisarlas contra el sorteo.</p>`:
+  `<p class="note">Usa los mismos filtros que la tarea automática, con los 5 sorteos más recientes (último: ${esc(S.sorteos[0].f)}). Terminaciones menos vistas: ${ctx().cold.join(', ')}. Desde la 3.ª, son jugadas de cobertura: no repiten números de las otras.</p>`+
   `<p class="note">Histórico central: ${new Set([...S.sorteos,...HC.sorteos].map(d=>d.f)).size} sorteos y ${ctx().ref.length} jugadas del sistema. No repite ningún sorteo ni jugada ya dada, descarta las que se parecen en 4 o más números a una jugada dada y prefiere los números menos usados.</p>`)+
+  revisarV()+
   `<p class="note">Todas las combinaciones tienen la misma probabilidad: 1 en 3,838,380 para los 6. Los filtros no la aumentan. Juega con responsabilidad.</p>`;
+}
+// Revisa tu jugada: cualquier jugada (generada aquí o no) contra un sorteo. Las guardadas quedan solo en este teléfono.
+let misJ=[],revSel='',revOut=null;
+try{misJ=(JSON.parse(localStorage.getItem('ljm_mis')||'[]')||[]).filter(j=>Array.isArray(j.n)&&j.n.length===6).slice(0,30)}catch(e){misJ=[]}
+const guardarMis=()=>{try{localStorage.setItem('ljm_mis',JSON.stringify(misJ))}catch(e){}};
+const sorteosRev=()=>{const m=new Map();[...S.sorteos,...HC.sorteos].forEach(d=>{if(!m.has(d.f))m.set(d.f,d)});return[...m.values()].sort((a,b)=>drawTime(b.f)-drawTime(a.f)).slice(0,30)};
+function leerJugada(txt){
+  const n=String(txt||'').split(/\D+/).filter(Boolean).map(Number);
+  if(n.length!==6||new Set(n).size!==6||n.some(x=>x<1||x>40))return null;
+  return n.sort((a,b)=>a-b);
+}
+function veredicto(n,m,d){
+  const h=n.filter(x=>d.n.includes(x)),mh=!!(m&&d.m&&m===d.m),win=h.length>=3;
+  return `<div class="rp"><span class="nm">${h.length} acierto${h.length===1?'':'s'}${mh?' + Más':''}</span><span class="verd ${win?'win':''}">${win?esc(montoGanado(h.length,mh)||'¡PREMIO!'):'Sin premio'}</span>
+  <div class="balls">${n.map(x=>h.includes(x)?ball(x,'s hit'):ball(x,'s off')).join('')}${m?mas(m,'s'+(mh?'':' off')):''}</div></div>`;
+}
+function revisarV(){
+  const ss=sorteosRev();if(!ss.length)return'';
+  if(!ss.some(d=>d.f===revSel))revSel=ss[0].f;
+  const d=ss.find(x=>x.f===revSel);
+  const gens=Array.isArray(gen)?gen:[];
+  return `<h2 style="margin-top:26px">Revisa tu jugada</h2><div class="rev">
+   <label for="revN">Tus 6 números (del 1 al 40)</label><input id="revN" type="text" inputmode="decimal" autocomplete="off" placeholder="04 12 19 21 22 33">
+   <div class="fila2"><div><label for="revM">Bola Más (si jugaste Loto Más)</label><input id="revM" type="text" inputmode="numeric" autocomplete="off" placeholder="1 al 12"></div>
+   <div><label for="revS">Sorteo</label><select id="revS">${ss.map(x=>`<option value="${esc(x.f)}"${x.f===revSel?' selected':''}>${esc(DIAS[x.d]||x.d)} ${esc(x.f)}</option>`).join('')}</select></div></div>
+   <button class="btn" id="revGo" type="button">Revisar</button>
+   ${gens.length?`<button class="lnk" id="revGen" type="button">Revisar las ${gens.length} que generé</button>`:''}
+   <div id="revR" role="status">${revOut||''}</div></div>
+   <div class="res-s">Resultado ${esc(DIAS[d.d]||d.d)} ${esc(d.f.slice(0,5))}: <span class="balls">${d.n.map(x=>ball(x,'s')).join('')}${d.m?mas(d.m,'s'):''}</span></div>`+
+  (misJ.length?`<h3 class="h3m">Guardadas en este teléfono</h3>`+misJ.map((j,i)=>`<div class="mis">${veredicto(j.n,j.m,d)}<button class="x" type="button" data-borra="${i}" aria-label="Borrar jugada guardada">×</button></div>`).join(''):'')+
+  `<p class="note">Los montos son los de la tabla de la ayuda. Las jugadas que guardes quedan solo en este teléfono; no se envían a ningún lado. Confirma siempre con tu boleto en Leidsa.</p>`;
+}
+function revisar(){
+  const n=leerJugada(($('revN')||{}).value),mv=(($('revM')||{}).value||'').trim(),m=mv?+mv:0;
+  const d=sorteosRev().find(x=>x.f===revSel);if(!d)return;
+  if(!n){revOut=`<div class="warn">Escribe 6 números distintos del 1 al 40, separados por espacio o coma.</div>`;show('gen');return}
+  if(mv&&!(Number.isInteger(m)&&m>=1&&m<=12)){revOut=`<div class="warn">La bola Más va del 1 al 12.</div>`;show('gen');return}
+  revOut=veredicto(n,m,d)+`<button class="lnk" id="revSave" type="button" data-n="${n.join(',')}" data-m="${m||''}">Guardar en este teléfono</button>`;show('gen');
+}
+function revisarGen(){
+  const d=sorteosRev().find(x=>x.f===revSel);if(!d||!Array.isArray(gen))return;
+  revOut=gen.map((g,i)=>`<div class="mini">${esc(genT(i))}</div>`+veredicto(g[0],g[1],d)).join('');show('gen');
 }
 // Histórico (antes Ganadores): premios mayores publicados por Leidsa (data/ganadores/ganadores.json). Sin nombres, fotos, negocios ni direcciones.
 let GN=null,ganP=1;const GPP=10;
@@ -671,7 +750,7 @@ function guia(){
    <tr><td>6</td><td>${seisL}</td><td>${seisM}</td><td class="w">${seisT}</td></tr></tbody></table>
    <p class="mut">La columna Loto Más se suma si juegas Loto Más y aciertas la bola Más; si no sale, cobras solo el premio del Loto. Los de 6 son los acumulados del próximo sorteo, los mismos de la portada. El de 5 aciertos es un mínimo y puede subir. Premios menores se cobran en puntos de venta; cualquier monto, en oficinas de Leidsa.</p></div>
   <p class="note">Con 1 jugada: 1 en 30 de sacar 3 o más, 1 en 3,838,380 de sacar los 6. Juega solo lo que puedas perder. Prohibido a menores.</p>
-  <p class="note">Fuente: portal de Leidsa, 21/12/2026. Leidsa no publica en su web los montos de 3, 4 y 5 aciertos: el de 5 sale de su anuncio de febrero de 2024 y los de 3 y 4, de guías de loterías. Vale lo que diga Leidsa. <a style="color:var(--sign);font-weight:700" href="https://www.leidsa.com/play/draw/leidsa-loto" target="_blank" rel="noopener noreferrer">Ver reglas ↗</a></p>`;
+  <p class="note">Fuente: portal de Leidsa, 21/12/2026. Leidsa confirma en su tabla oficial «Pagos de premios» que se gana desde 3 aciertos, pero no publica en su web los montos de 3, 4 y 5: el de 5 sale de su anuncio de febrero de 2024 y los de 3 y 4, de guías de loterías. Vale lo que diga Leidsa. <a style="color:var(--sign);font-weight:700" href="https://www.leidsa.com/play/draw/leidsa-loto" target="_blank" rel="noopener noreferrer">Ver reglas ↗</a></p>`;
 }
 const V={hoy,rec,gen:genV,gan:ganV,ayuda:ayudaV};
 let cur='hoy';try{cur=localStorage.getItem('ljm_tab')||'hoy'}catch(e){}
@@ -688,6 +767,14 @@ function show(v){
   $('view').innerHTML=(aviso?`<div class="warn">${esc(aviso)}</div>`:'')+V[v]()+pie();
   if(irA==='resultado'&&v==='hoy'){irA='';setTimeout(()=>{const r=document.querySelector('.g-res');if(r)r.scrollIntoView({block:'start'})},60)}
   const g=$('go');if(g)g.onclick=generar;
+  document.querySelectorAll('[data-gn]').forEach(b=>b.onclick=()=>{genN=+b.dataset.gn;try{localStorage.setItem('ljm_genn',genN)}catch(e){};gen=null;show('gen')});
+  const rg=$('revGo');if(rg)rg.onclick=revisar;
+  const rn=$('revN');if(rn)rn.onkeydown=e=>{if(e.key==='Enter')revisar()};
+  const rs=$('revS');if(rs)rs.onchange=()=>{revSel=rs.value;revOut=null;show('gen')};
+  const rgg=$('revGen');if(rgg)rgg.onclick=revisarGen;
+  const sv=$('revSave');if(sv)sv.onclick=()=>{const n=sv.dataset.n.split(',').map(Number),m=+sv.dataset.m||0;
+    if(!misJ.some(j=>j.n.join()===n.join()&&(j.m||0)===m)){misJ.unshift({n,m});misJ=misJ.slice(0,30);guardarMis()}revOut=null;show('gen')};
+  document.querySelectorAll('[data-borra]').forEach(b=>b.onclick=()=>{misJ.splice(+b.dataset.borra,1);guardarMis();show('gen')});
   for(const k of['gen','hoy']){const wa=$('waBtn-'+k);if(wa)wa.onclick=()=>compartirWA(k);
     const wt=$('waTel-'+k);if(wt)wt.onkeydown=e=>{if(e.key==='Enter')compartirWA(k)};
     const wp=$('waPais-'+k);if(wp)wp.onchange=()=>{waPais=wp.value;const v=$('waPaisV-'+k);if(v)v.textContent=paisCorto();if(wt)wt.placeholder=waPais==='DO'?'809 555 1234':'Número'}}

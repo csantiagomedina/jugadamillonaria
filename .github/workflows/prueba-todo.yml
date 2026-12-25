@@ -1,0 +1,44 @@
+name: Prueba de las mejoras (temporal)
+on:
+  push:
+    branches: ["claude/**"]
+    paths: [".github/workflows/prueba-todo.yml", "prueba-ui.py"]
+permissions:
+  contents: write
+jobs:
+  probar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Publicación en seco con datos reales de leidsa.com
+        run: |
+          mkdir -p prueba
+          {
+          python3 -I scripts/leidsa_resultados.py > /tmp/leidsa.json && echo "leidsa: $(python3 -c "import json;d=json.load(open('/tmp/leidsa.json'));print(len(d),'sorteos; último',d[0])")"
+          cp -r . /tmp/w && cd /tmp/w
+          python3 -I scripts/publicar_sorteo.py /tmp/leidsa.json /tmp/r.json
+          python3 -c "import json;d=json.load(open('/tmp/leidsa.json'));d.insert(0,{'f':'26/12/2026','n':[4,12,19,25,30,40],'m':3,'s':5,'nro':2123});json.dump(d,open('/tmp/f.json','w'))"
+          python3 -I scripts/publicar_sorteo.py /tmp/f.json /tmp/r.json
+          python3 -I historico_a_datos.py historico_loto.md datos.json --hoy 27/12/2026
+          python3 -I scripts/actualizar_historial.py /tmp/f.json
+          python3 -I scripts/aviso_telegram.py /tmp/r.json
+          } > prueba/publicacion.txt 2>&1 || true
+          cat prueba/publicacion.txt
+      - name: Pantallas de Generar en celular
+        run: |
+          pip install -q playwright==1.49.1
+          python -m playwright install --with-deps chromium > /dev/null
+          (python3 -m http.server 8000 > /dev/null 2>&1 &) ; sleep 2
+          python3 prueba-ui.py > prueba/ui.txt 2>&1 || true
+          cat prueba/ui.txt
+      - name: Guardar
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add prueba
+          git commit -m "Resultado de la prueba de las mejoras"
+          git push

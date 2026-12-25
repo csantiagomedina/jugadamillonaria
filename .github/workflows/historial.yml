@@ -1,59 +1,62 @@
-# Histórico central: después de cada sorteo del Loto (miércoles y sábado, 8:55 PM RD)
-# lee el resultado oficial de leidsa.com y lo agrega a data/historial/sorteos.json,
-# junto con las jugadas del sistema de ese sorteo (data/historial/jugadas.json).
-# Solo usa el GITHUB_TOKEN del propio repositorio.
-name: Histórico del Loto
+# Publicación automática del Loto: después de cada sorteo (miércoles y sábado, 9:00 PM RD)
+# lee el resultado oficial en leidsa.com (sin navegador), valida las 2 jugadas, genera las
+# del próximo sorteo con generador_loto.py, actualiza la página y avisa por Telegram.
+# La rutina de Claude (11:47 PM y 9:47 AM) queda de respaldo y pone el acumulado del banner.
+name: Publicar sorteo del Loto
 
-# Horario automático APAGADO por ahora: leidsa.com responde 403 (verificación anti-bots de
-# Cloudflare) a los servidores de GitHub, así que cada corrida fallaría. Para encenderlo,
-# quita el # de las 3 líneas de abajo (02:15 y 04:15 UTC jue/dom = 10:15 PM y 12:15 AM RD).
 on:
-  # schedule:
-  #   - cron: "15 2,4,12 * * 4,0"
+  schedule:
+    # 9:40, 10:40, 11:40 PM y 12:40 AM RD la noche del sorteo; 8:15 y 10:15 AM al día siguiente
+    - cron: "40 1,2,3,4 * * 4,0"
+    - cron: "15 12,14 * * 4,0"
   workflow_dispatch:
-    inputs:
-      todo:
-        description: "Leer todos los sorteos que ofrece leidsa.com (no solo los últimos)"
-        type: boolean
-        default: false
 
 permissions:
   contents: write
+  pages: write
 
 concurrency:
-  group: historial
+  group: publicar-loto
   cancel-in-progress: false
 
 jobs:
-  actualizar:
+  publicar:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Instalar navegador sin pantalla
-        run: |
-          pip install playwright==1.49.1
-          python -m playwright install --with-deps chromium
       - name: Leer resultados de leidsa.com
-        id: leidsa
-        continue-on-error: true
-        run: python scripts/leidsa_loto.py ${{ inputs.todo && '--todo' || '' }} > /tmp/leidsa.json
-      - name: Actualizar histórico
+        run: python3 -I scripts/leidsa_resultados.py > /tmp/leidsa.json
+      - name: Validar sorteo y generar jugadas
+        id: pub
         run: |
-          if [ "${{ steps.leidsa.outcome }}" = success ]; then
-            python scripts/actualizar_historial.py /tmp/leidsa.json
-          else
-            echo "::warning::No se pudo leer leidsa.com; solo se copian las jugadas del sistema de datos.json"
-            python scripts/actualizar_historial.py
-          fi
-      - name: Guardar cambios
+          python3 -I scripts/publicar_sorteo.py /tmp/leidsa.json /tmp/resumen.json | tee /tmp/pub.txt
+          if grep -q '^SIN_CAMBIOS' /tmp/pub.txt; then echo "cambios=no" >> "$GITHUB_OUTPUT"; else echo "cambios=si" >> "$GITHUB_OUTPUT"; fi
+      - name: Actualizar la página
+        if: steps.pub.outputs.cambios == 'si'
         run: |
-          if git diff --quiet -- data/historial; then echo "Sin cambios"; exit 0; fi
+          python3 -I historico_a_datos.py historico_loto.md datos.json --hoy "$(TZ=America/Santo_Domingo date +%d/%m/%Y)"
+          python3 -I scripts/actualizar_historial.py /tmp/leidsa.json
+          v=$(grep -oE "ljm-v[0-9]+" sw.js | head -1 | grep -oE "[0-9]+")
+          sed -i "s/ljm-v$v/ljm-v$((v+1))/" sw.js
+      - name: Guardar y publicar
+        if: steps.pub.outputs.cambios == 'si'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/historial
-          git commit -m "Histórico: resultados y jugadas al $(TZ=America/Santo_Domingo date +%d/%m/%Y)"
-          git push
+          git add historico_loto.md datos.json data/historial sw.js
+          git commit -m "Sorteo y jugadas (tarea de GitHub) al $(TZ=America/Santo_Domingo date +%d/%m/%Y)"
+          git push || { git pull --rebase && git push; }
+          gh api -X POST "repos/${{ github.repository }}/pages/builds" >/dev/null || echo "::notice::GitHub Pages publica solo con el push"
+      - name: Aviso por Telegram
+        if: steps.pub.outputs.cambios == 'si'
+        continue-on-error: true
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: if [ -f /tmp/resumen.json ]; then python3 -I scripts/aviso_telegram.py /tmp/resumen.json; fi

@@ -112,6 +112,13 @@ def main():
     ult5 = [n for _, n in sorteos[:5]]
     ultimo, penultimo = set(ult5[0]), set(ult5[1])
     historicos = {tuple(n) for _, n in sorteos}
+    # "Ya salió": también contra el histórico central (todos los sorteos desde 2018)
+    try:
+        for s in json.load(open("data/historial/sorteos.json", encoding="utf-8"))["sorteos"]:
+            if isinstance(s.get("n"), list) and len(s["n"]) == 6:
+                historicos.add(tuple(sorted(s["n"])))
+    except (OSError, ValueError, KeyError):
+        pass
     term = Counter(n % 10 for d in ult5 for n in d)
     minimo = min(term.get(t, 0) for t in range(10))
     frias = {t for t in range(10) if term.get(t, 0) == minimo}
@@ -138,6 +145,7 @@ def main():
     print(json.dumps({
         "semilla": seed,
         "base": [f for f, _ in sorteos[:5]],
+        "sorteos_comparados": len(historicos),
         "terminaciones_frias": sorted(frias),
         "jugada1": {"numeros": j1, "suma": sum(j1), "mas": rng.randint(1, 12)},
         "jugada2": {"numeros": j2, "suma": sum(j2), "mas": rng.randint(1, 12)},

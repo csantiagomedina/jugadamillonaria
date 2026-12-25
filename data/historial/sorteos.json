@@ -1,5 +1,5 @@
 {
- "fuente": "Resultados oficiales de leidsa.com/results (Loto, Más y Súper Más); del 11/12/2024 al 17/12/2025, de elboletoganador.com; antes del 11/12/2024, de miresultadoloteria.com. Ambas fuentes se compararon con Leidsa.",
+ "fuente": "Resultados oficiales de leidsa.com/results (Loto, Más y Súper Más); los más viejos, del histórico del proyecto.",
  "sorteos": [
   {
    "f": "23/12/2026",
@@ -62,7 +62,8 @@
    ],
    "m": 6,
    "s": 12,
-   "fuente": "historico_loto.md"
+   "fuente": "historico_loto.md",
+   "nro": 2119
   },
   {
    "f": "09/12/2026",
@@ -93,7 +94,8 @@
    ],
    "m": 6,
    "s": 13,
-   "fuente": "historico_loto.md"
+   "fuente": "historico_loto.md",
+   "nro": 2117
   },
   {
    "f": "02/12/2026",
@@ -108,7 +110,8 @@
    ],
    "m": 4,
    "s": 3,
-   "fuente": "historico_loto.md"
+   "fuente": "historico_loto.md",
+   "nro": 2116
   },
   {
    "f": "28/11/2026",
@@ -123,7 +126,8 @@
    ],
    "m": 3,
    "s": 15,
-   "fuente": "historico_loto.md"
+   "fuente": "historico_loto.md",
+   "nro": 2115
   },
   {
    "f": "25/11/2026",
@@ -138,7 +142,8 @@
    ],
    "m": 11,
    "s": 15,
-   "fuente": "historico_loto.md"
+   "fuente": "historico_loto.md",
+   "nro": 2114
   },
   {
    "f": "21/11/2026",
@@ -153,7 +158,8 @@
    ],
    "m": 8,
    "s": 5,
-   "fuente": "historico_loto.md"
+   "fuente": "historico_loto.md",
+   "nro": 2113
   },
   {
    "f": "18/11/2026",

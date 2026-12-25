@@ -16,11 +16,11 @@ Este archivo lo actualiza la tarea programada "Loto Leidsa: validar sorteo + nue
 | 28/11/2026 | Sáb | 13-15-21-22-27-28 | 03 | 15 | revistamercado.do (única fuente disponible al validar) |
 | 25/11/2026 | Mié | 03-04-11-23-35-40 | 11 | 15 | revistamercado.do (única fuente disponible al validar) |
 | 21/11/2026 | Sáb | 04-12-24-26-34-35 | 08 | 05 | revistamercado.do, atardecer.com.do |
-| 18/11/2026 | Mié | 01-08-09-10-26-32 | | | revistamercado.do, atardecer.com.do, yelu.do |
-| 14/11/2026 | Sáb | 10-20-24-27-37-39 | | | revistamercado.do, atardecer.com.do, yelu.do |
-| 11/11/2026 | Mié | 03-06-07-19-24-34 | | | revistamercado.do, atardecer.com.do, yelu.do |
-| 07/11/2026 | Sáb | 01-08-15-20-27-35 | | | revistamercado.do, atardecer.com.do, yelu.do |
-| 04/11/2026 | Mié | 10-15-26-28-34-36 | | | revistamercado.do, atardecer.com.do, yelu.do |
+| 18/11/2026 | Mié | 01-08-09-10-26-32 | 09 | 14 | revistamercado.do, atardecer.com.do, yelu.do; Más y Súper Más de leidsa.com |
+| 14/11/2026 | Sáb | 10-20-24-27-37-39 | 11 | 04 | revistamercado.do, atardecer.com.do, yelu.do; Más y Súper Más de leidsa.com |
+| 11/11/2026 | Mié | 03-06-07-19-24-34 | 09 | 09 | revistamercado.do, atardecer.com.do, yelu.do; Más y Súper Más de leidsa.com |
+| 07/11/2026 | Sáb | 01-08-15-20-27-35 | 03 | 04 | revistamercado.do, atardecer.com.do, yelu.do; Más y Súper Más de leidsa.com |
+| 04/11/2026 | Mié | 10-15-26-28-34-36 | 04 | 07 | revistamercado.do, atardecer.com.do, yelu.do; Más y Súper Más de leidsa.com |
 
 ## Jugadas entregadas y resultado
 
