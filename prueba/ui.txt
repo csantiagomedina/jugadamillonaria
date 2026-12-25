@@ -1,0 +1,19 @@
+tickets: 4
+nota: Ninguna comparte números con otra: con 4 jugadas así, la probabilidad de que alguna saque 3 o más aciertos es 13.3%. Cada jugada de más suma lo mismo que cuesta: no hay truco para el premio mayor. Abajo puedes revisarlas contra el sorteo.
+revisar: 6 aciertos + Más
+09
+13
+22
+34
+35
+38
+06
+Guardar en este teléfono
+error de entrada: Escribe 6 números distintos del 1 al 40, separados por espacio o coma.
+revisar generadas: 4
+guardadas: 1
+guardadas tras recargar: 1 | botón: Generar 4 jugadas
+5 jugadas -> tickets: 5 | Ninguna comparte números con otra: con 5 jugadas así, la probabilidad de que alguna saque 3 o más aciertos es 16.6%. Cada jugada de más suma lo mismo que cuesta
+6 jugadas -> tickets: 6 | Ninguna comparte números con otra: con 6 jugadas así, la probabilidad de que alguna saque 3 o más aciertos es 19.9%. Cada jugada de más suma lo mismo que cuesta
+ayuda: ['Fuente: portal de Leidsa, 21/12/2026. Leidsa confirma en su tabla oficial «Pagos de premios» que se gana desde 3 aciertos, pero no publica en su web los montos de 3, 4 y 5: el de 5 sale de su anuncio de febrero de 2024 y los de 3 y 4, de guías de loterías. Vale lo que diga Leidsa. Ver reglas ↗']
+errores JS: ninguno
