@@ -478,7 +478,7 @@ async function cargarAcumulado(){
     const n=v=>Number.isFinite(v)&&v>0&&v<1e11;
     AC=a&&fecha(a.sorteo)!==null&&n(a.total)?{sorteo:a.sorteo,total:a.total,loto:n(a.loto)?a.loto:0,mas:n(a.mas)?a.mas:0,super:n(a.super)?a.super:0}:null;
   }catch(e){AC=null}
-  if(cur==='hoy'||(cur==='ayuda'&&k()!==k0))show(cur); // la ayuda muestra el acumulado en la fila de 6 aciertos
+  if(cur==='hoy'||cur==='gan'||(cur==='ayuda'&&k()!==k0))show(cur); // la ayuda muestra el acumulado en la fila de 6 aciertos; el histórico, si el último sorteo tuvo ganador
 }
 function acumulado(){
   if(!AC)return'';
@@ -714,7 +714,9 @@ function ganV(){
   const fila=d=>{
     const g=d.g.slice().sort((a,b)=>(b.monto||0)-(a.monto||0)),w=g[0],m=w&&w.m!==null?w.m:d.m;
     const cab=w?`<span class="gj">${tipo(w)}</span><b class="gtr"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4"/><path d="M12 13v4M8.5 20h7M10 17h4v3h-4z"/></svg>${gano(w.monto)}</b>`:
-      fecha(d.f)<ini?`<span class="gj nd">Sin dato</span>`:`<span class="gj ac">Acumulado</span>`;
+      fecha(d.f)<ini?`<span class="gj nd">Sin dato</span>`:
+      // Sorteo del último acumulado leído o más nuevo: todavía no se sabe si hubo ganador
+      AC&&fecha(d.f)>=fecha(AC.sorteo)?`<span class="gj nd">Ganador por confirmar</span>`:`<span class="gj ac">Acumulado</span>`;
     const pie=w?(g.length>1?`<span class="sm">${g.length} ganadores: ${g.map(x=>`${tipo(x)} ${x.monto?rd(x.monto):"monto por confirmar"} en ${esc(x.p)}`).join(' · ')}</span>`:
       `<span class="sm">${esc(w.p)}</span>`):'';
     return`<div class="gr"><div class="gh">${cab}<span class="d">${esc(d.f)}</span></div>
