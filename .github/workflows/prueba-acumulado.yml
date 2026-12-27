@@ -19,19 +19,10 @@ jobs:
               try:
                   with urllib.request.urlopen(urllib.request.Request(B+u,headers={"User-Agent":UA,"Accept-Language":"es-DO"}),timeout=25) as r: return r.status,r.read().decode("utf8","replace")
               except Exception as e: return str(e),""
-          s,h=g("/robots.txt"); print("ROBOTS",s,h[:1500])
-          s,h=g("/sitemap.xml"); print("SITEMAP",s,h[:3000])
-          s,h=g("/"); print("HOME",s,len(h))
-          for m in list(re.finditer(r"(?i)\b(\d{2}[.,]?\d{0,3} ?(millones|MM)|\d{8,11})\b",h))[:15]: print(" NUM",h[max(0,m.start()-80):m.end()+40].replace("\n"," "))
-          ch=sorted(set(re.findall(r"/_next/static/chunks/[^\"'\\ ]+?\.js",h))); print("CHUNKS",len(ch))
-          with c.ThreadPoolExecutor(4) as x: res=list(x.map(g,ch))
-          rutas=set()
-          for u,(s,t) in zip(ch,res):
-              rutas|=set(re.findall(r"[\"`](/(?:[a-zA-Z\[$][\w\-\[\]${}./]*))[\"`]",t))
-              js=list(re.finditer("(?i)jackpot",t))
-              if js or s!=200: print("CH",u,s,len(t),len(js))
-              for m in js[:6]: print("   ",t[max(0,m.start()-250):m.end()+250].replace("\n"," "))
-              for m in list(re.finditer(r"createServerReference\)?\(\"[0-9a-f]+\"[^)]{0,120}",t))[:20]: print("   SR",m.group(0))
-          print("RUTAS",sorted(rutas))
+          s,h=g("/robots.txt"); print("ROBOTS",s,h[1300:])
+          for i in range(3):
+              s,h=g("/api/lottery-jackpot"); print("JACKPOT",s,h[:4000])
+          s,h=g("/play/draw/leidsa-loto"); print("PLAY",s,len(h),re.findall(r"<title>.*?</title>|og:title. content=.[^>]*",h))
+          import datetime; print(datetime.datetime.now(datetime.timezone.utc))
           P
           python3 /tmp/p.py
