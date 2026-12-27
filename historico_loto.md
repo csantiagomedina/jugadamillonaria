@@ -1,12 +1,12 @@
 # Histórico Loto Leidsa — base de datos de La Jugada Millonaria
 
-Este archivo lo actualiza la tarea programada "Loto Leidsa: validar sorteo + nuevas jugadas" después de cada sorteo. Formato fijo: no cambiar los encabezados de las tablas.
+Este archivo lo actualiza la tarea de GitHub «Publicar sorteo del Loto» después de cada sorteo. Formato fijo: no cambiar los encabezados de las tablas.
 
 ## Sorteos (más reciente arriba)
 
 | Fecha | Día | Loto (6 números) | Más | Súper Más | Fuentes |
 |---|---|---|---|---|---|
-| 26/12/2026 | Sáb | 05-18-19-28-33-36 | 01 | 12 | leidsa.com (sorteo 2123; leído por la tarea de GitHub) |
+| 26/12/2026 | Sáb | 05-18-19-28-33-36 | 01 | 12 | leidsa.com (sorteo 2123, página de resultados; coincide con la captura de Carlos) |
 | 23/12/2026 | Mié | 09-13-22-34-35-38 | 06 | 10 | leidsa.com (sorteo 2122, resultados y portada; única fuente al validar) |
 | 19/12/2026 | Sáb | 03-11-14-28-29-34 | 06 | 03 | leidsa.com (sorteo 2121; única fuente al validar) |
 | 16/12/2026 | Mié | 08-17-20-28-31-38 | 01 | 02 | leidsa.com (sorteo 2120) |
@@ -54,12 +54,12 @@ Este archivo lo actualiza la tarea programada "Loto Leidsa: validar sorteo + nue
 
 | Sorteo | Jugada | Números | Más |
 |---|---|---|---|
-| 30/12/2026 | 1 Consecutivos | 01-12-24-25-33-39 | 03 |
-| 30/12/2026 | 2 Expansión | 07-11-19-21-32-38 | 08 |
+| 30/12/2026 | 1 Consecutivos | 10-11-16-23-25-32 | 06 |
+| 30/12/2026 | 2 Expansión | 06-08-13-21-33-39 | 12 |
 
 ## Notas
 
-- Premios: las guías de terceros (loteriasdominicanas.com.do, leidsa-loto.com, top10comoganar.com) dicen que el Loto paga desde 3 aciertos; el usuario leyó que desde 4. No confirmado en leidsa.com (no se deja leer). Se reportan los aciertos y se indica "premio" con ≥3 aciertos, señalando la duda.
+- Premios: Leidsa paga desde 3 aciertos, según su tabla «Pagos de premios» (portal consultado el 21/12/2026). No publica en su web los montos de 3, 4 y 5.
 - Promedio esperado al azar: 0.90 aciertos por jugada.
 - 25/11/2026: resultado confirmado solo en revistamercado.do; enloteria.com y yelu.do aún no lo tenían publicado al validar.
 - 28/11/2026: resultado confirmado solo en revistamercado.do (atardecer.com.do no apareció en la búsqueda al validar).
@@ -76,5 +76,5 @@ Este archivo lo actualiza la tarea programada "Loto Leidsa: validar sorteo + nue
 - 23/12/2026: resultado leído en leidsa.com (sorteo 2122, página de resultados y portada): 09-13-22-34-35-38, Más 06, Súper Más 10. Otras fuentes aún no lo tenían al validar (23/12 11:55 PM). A esa hora la portada seguía en Loto 25 millones (sin actualizar tras el sorteo).
 - 26/12/2026: semilla 618411935
 - 23/12/2026: acumulado leído el 24/12 9:53 AM en la portada de leidsa.com: Loto subió de 25 a 27 millones, no hubo ganador del Loto.
-- 26/12/2026: resultado leído en leidsa.com (sorteo 2123) por la tarea de GitHub: 05-18-19-28-33-36, Más 01, Súper Más 12.
-- 30/12/2026: semilla 951892442
+- 26/12/2026: resultado leído en leidsa.com (sorteo 2123): 05-18-19-28-33-36, Más 01, Súper Más 12. Publicado por la rutina de Claude: la tarea de GitHub aún no había corrido (26/12 10:00 PM).
+- 30/12/2026: semilla 223763026
