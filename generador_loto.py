@@ -112,7 +112,7 @@ def main():
     ult5 = [n for _, n in sorteos[:5]]
     ultimo, penultimo = set(ult5[0]), set(ult5[1])
     historicos = {tuple(n) for _, n in sorteos}
-    # "Ya salió": también contra el histórico central (todos los sorteos desde 2018)
+    # "Ya salió": también contra el histórico central (todos los sorteos desde 2015)
     try:
         for s in json.load(open("data/historial/sorteos.json", encoding="utf-8"))["sorteos"]:
             if isinstance(s.get("n"), list) and len(s["n"]) == 6:

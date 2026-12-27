@@ -85,7 +85,7 @@ def main():
     jugadas = sorted(lista.values(), key=lambda j: (-fecha(j["f"]).timestamp(), j["t"] != "Consecutivos"))
 
     with open(DIR + "sorteos.json", "w", encoding="utf-8") as f:
-        json.dump({"fuente": "Resultados oficiales de leidsa.com/results (Loto, Más y Súper Más); los más viejos, del histórico del proyecto.",
+        json.dump({"fuente": "Resultados oficiales de leidsa.com/results (Loto, Más y Súper Más); los más viejos, de la fuente anotada en cada sorteo.",
                    "sorteos": sorteos}, f, ensure_ascii=False, indent=1); f.write("\n")
     with open(DIR + "jugadas.json", "w", encoding="utf-8") as f:
         json.dump({"fuente": "Jugadas del sistema mostradas en la pantalla Jugadas (datos.json).",
