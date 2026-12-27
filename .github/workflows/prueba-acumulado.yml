@@ -1,0 +1,30 @@
+name: Prueba de acumulado (temporal)
+on:
+  push:
+    branches: ["claude/project-thread-my9pue"]
+    paths: [".github/workflows/prueba-acumulado.yml"]
+permissions:
+  contents: read
+jobs:
+  probar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - run: |
+          pip install -q playwright
+          cat > /tmp/p.py <<'P'
+          import re
+          from playwright.sync_api import sync_playwright
+          with sync_playwright() as p:
+              b=p.chromium.launch(channel="chrome"); g=b.new_page(locale="es-DO",timezone_id="America/Santo_Domingo")
+              def r(x):
+                  if x.request.resource_type in("fetch","xhr"):
+                      try: t=x.text()
+                      except Exception as e: t=str(e)
+                      print("RESP",x.status,x.request.method,x.url[:200],len(t),x.request.post_data and x.request.post_data[:600])
+                      for m in list(re.finditer("(?i)jackpot",t))[:3]: print("   JP",t[max(0,m.start()-300):m.start()+500])
+              g.on("response",r)
+              g.goto("https://www.leidsa.com/",timeout=60000); g.wait_for_timeout(15000)
+              print("TEXTO",g.inner_text("body")[:5000])
+          P
+          python3 /tmp/p.py
