@@ -8,7 +8,7 @@ Prácticas de ITIL aplicadas, solo las que sirven a un proyecto de una persona.
 - **Meta:** publicado a más tardar a las 8:15 AM del día siguiente.
 - **Fuente de verdad:** `historico_loto.md` en `main`. `datos.json` y `data/historial/` salen de ahí. No se editan a mano.
 - **Quién publica:** la tarea de GitHub «Publicar sorteo del Loto». Las tareas de Claude comprueban, la activan si falta el sorteo y avisan.
-- **Acumulado del banner:** `data/acumulado/loto.json`. La tarea de GitHub no lo actualiza; lo pone la rutina de Claude.
+- **Acumulado del banner:** `data/acumulado/loto.json`. Lo actualiza la misma tarea de GitHub cuando Leidsa publica el nuevo, a más tardar a las 6:15 PM del día siguiente. Mientras tanto la página dice «Acumulado al ...». Si solo bajó el Loto, anota también el ganador en `data/ganadores/ganadores.json`, con la provincia por confirmar.
 
 ## Monitoreo
 
@@ -21,6 +21,7 @@ Cada corrida comprueba tres cosas: que los datos coincidan, que la página muest
 | Falta un sorteo | Actions → «Publicar sorteo del Loto» → Run workflow |
 | La página muestra datos viejos | Lo mismo, marcando «Volver a publicar la página» |
 | Falla «Leer resultados de leidsa.com» | Esperar la próxima corrida. Si falla dos sorteos seguidos, Leidsa cambió su página: corregir `PATRON` en `scripts/leidsa_resultados.py` |
+| Falla «Comprobar que se pudo leer el acumulado» | El sorteo se publicó igual. Esperar la próxima corrida. Si se repite, Leidsa cambió sus montos: revisar `URL` en `scripts/acumulado_leidsa.py` |
 | Falla «Comprobar los datos» | No se guardó nada. El mensaje dice qué no cuadra; corregir `historico_loto.md` con un pull request |
 | El resultado publicado está mal | Volver atrás (abajo) y correr la tarea otra vez |
 

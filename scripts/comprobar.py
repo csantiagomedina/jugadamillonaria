@@ -8,6 +8,7 @@ Revisa, sin escribir nada:
   * Los aciertos y premios anotados son los que dan los números.
   * Hay 2 jugadas para el sorteo que sigue, sin números en común.
   * data/historial/ tiene los mismos sorteos y jugadas.
+  * El acumulado tiene un sorteo válido y su total es la suma de los montos.
 Con --vigencia revisa además que ya esté publicado el último sorteo
 (da 11 horas de margen después de las 9:00 PM).
 Sale con código 1 y la lista de errores si algo no cuadra.
@@ -101,6 +102,13 @@ def comprobar():
     for j in bueno["jugadas"] + [{**j, "f": p["f"]} for j in js]:
         if (j["f"], tuple(j["n"]), j.get("m")) not in guardadas:
             errores.append(f"{j['f']}: falta una jugada en data/historial/jugadas.json")
+
+    a = leer("data/acumulado/loto.json")
+    partes = [a.get(k) for k in ("loto", "mas", "super")]
+    if not all(isinstance(v, int) and v > 0 for v in partes) or a.get("total") != sum(partes):
+        errores.append("el acumulado tiene montos que no cuadran")
+    if fecha(a["sorteo"]).weekday() not in DIAS:
+        errores.append(f"el acumulado es del {a['sorteo']}, que no es miércoles ni sábado")
     return errores, ultimo
 
 

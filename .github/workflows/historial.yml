@@ -1,6 +1,7 @@
 # Publicación automática del Loto: después de cada sorteo (miércoles y sábado, 9:00 PM RD)
 # lee el resultado oficial en leidsa.com (sin navegador), valida las 2 jugadas, genera las
 # del próximo sorteo con generador_loto.py, actualiza la página y avisa por Telegram.
+# También actualiza el acumulado del banner cuando Leidsa publica el nuevo (tarda unas horas).
 # Comprueba los datos antes de guardar y la página después. Si algo falla, abre un incidente
 # (issue con etiqueta «incidente») y lo cierra solo cuando una corrida vuelve a salir bien.
 # Qué hacer en cada caso: OPERACION.md.
@@ -11,6 +12,8 @@ on:
     # 9:40, 10:40, 11:40 PM y 12:40 AM RD la noche del sorteo; 8:15 y 10:15 AM al día siguiente
     - cron: "40 1,2,3,4 * * 4,0"
     - cron: "15 12,14 * * 4,0"
+    # 1:15 y 6:15 PM RD del día siguiente: por si Leidsa tarda en cambiar el acumulado
+    - cron: "15 17,22 * * 4,0"
   workflow_dispatch:
     inputs:
       republicar:
@@ -26,6 +29,10 @@ permissions:
 concurrency:
   group: publicar-loto
   cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash # con pipefail: un fallo antes de «| tee» detiene el paso
 
 jobs:
   publicar:
@@ -50,16 +57,24 @@ jobs:
           python3 -I scripts/actualizar_historial.py /tmp/leidsa.json
           v=$(grep -oE "ljm-v[0-9]+" sw.js | head -1 | grep -oE "[0-9]+")
           sed -i "s/ljm-v$v/ljm-v$((v+1))/" sw.js
+      - name: Actualizar el acumulado
+        id: acu
+        continue-on-error: true # si falla, el sorteo se publica igual y el incidente se abre al final
+        run: |
+          python3 -I scripts/acumulado_leidsa.py | tee /tmp/acu.txt
+          if grep -q '^OK' /tmp/acu.txt; then echo "cambios=si" >> "$GITHUB_OUTPUT"; fi
       - name: Comprobar los datos antes de guardar
         run: python3 -I scripts/comprobar.py
       - name: Guardar
         id: guardar
-        if: steps.pub.outputs.cambios == 'si'
+        if: steps.pub.outputs.cambios == 'si' || steps.acu.outputs.cambios == 'si'
+        env:
+          MENSAJE: ${{ steps.pub.outputs.cambios == 'si' && 'Sorteo y jugadas' || 'Acumulado' }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add historico_loto.md datos.json data/historial sw.js
-          git commit -m "Sorteo y jugadas (tarea de GitHub) al $(TZ=America/Santo_Domingo date +%d/%m/%Y)"
+          git add historico_loto.md datos.json data/historial data/acumulado data/ganadores sw.js
+          git commit -m "$MENSAJE (tarea de GitHub) al $(TZ=America/Santo_Domingo date +%d/%m/%Y)"
           if git push; then echo "guardado=si" >> "$GITHUB_OUTPUT"; exit 0; fi
           # Otro proceso publicó primero: manda lo que ya está en main, nunca dos juegos de jugadas
           git fetch origin main
@@ -79,6 +94,11 @@ jobs:
         run: if [ -f /tmp/resumen.json ]; then python3 -I scripts/aviso_telegram.py /tmp/resumen.json; fi
       - name: Comprobar que no falta ningún sorteo
         run: python3 -I scripts/comprobar.py --vigencia
+      - name: Comprobar que se pudo leer el acumulado
+        if: steps.acu.outcome == 'failure'
+        run: |
+          echo "::error::No se pudo leer el acumulado de leidsa.com"
+          exit 1
       - name: Abrir o cerrar el incidente
         if: always()
         env:
