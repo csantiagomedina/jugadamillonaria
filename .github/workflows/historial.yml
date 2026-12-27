@@ -1,7 +1,9 @@
 # Publicación automática del Loto: después de cada sorteo (miércoles y sábado, 9:00 PM RD)
 # lee el resultado oficial en leidsa.com (sin navegador), valida las 2 jugadas, genera las
 # del próximo sorteo con generador_loto.py, actualiza la página y avisa por Telegram.
-# La rutina de Claude (11:47 PM y 9:47 AM) queda de respaldo y pone el acumulado del banner.
+# Comprueba los datos antes de guardar y la página después. Si algo falla, abre un incidente
+# (issue con etiqueta «incidente») y lo cierra solo cuando una corrida vuelve a salir bien.
+# Qué hacer en cada caso: OPERACION.md.
 name: Publicar sorteo del Loto
 
 on:
@@ -10,10 +12,16 @@ on:
     - cron: "40 1,2,3,4 * * 4,0"
     - cron: "15 12,14 * * 4,0"
   workflow_dispatch:
+    inputs:
+      republicar:
+        description: Volver a publicar la página aunque no haya sorteo nuevo
+        type: boolean
+        default: false
 
 permissions:
   contents: write
   pages: write
+  issues: write
 
 concurrency:
   group: publicar-loto
@@ -22,10 +30,10 @@ concurrency:
 jobs:
   publicar:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
       - name: Leer resultados de leidsa.com
@@ -42,21 +50,48 @@ jobs:
           python3 -I scripts/actualizar_historial.py /tmp/leidsa.json
           v=$(grep -oE "ljm-v[0-9]+" sw.js | head -1 | grep -oE "[0-9]+")
           sed -i "s/ljm-v$v/ljm-v$((v+1))/" sw.js
-      - name: Guardar y publicar
+      - name: Comprobar los datos antes de guardar
+        run: python3 -I scripts/comprobar.py
+      - name: Guardar
+        id: guardar
         if: steps.pub.outputs.cambios == 'si'
-        env:
-          GH_TOKEN: ${{ github.token }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add historico_loto.md datos.json data/historial sw.js
           git commit -m "Sorteo y jugadas (tarea de GitHub) al $(TZ=America/Santo_Domingo date +%d/%m/%Y)"
-          git push || { git pull --rebase && git push; }
-          gh api -X POST "repos/${{ github.repository }}/pages/builds" >/dev/null || echo "::notice::GitHub Pages publica solo con el push"
+          if git push; then echo "guardado=si" >> "$GITHUB_OUTPUT"; exit 0; fi
+          # Otro proceso publicó primero: manda lo que ya está en main, nunca dos juegos de jugadas
+          git fetch origin main
+          git reset --hard origin/main
+          python3 -I scripts/comprobar.py
+          echo "::notice::Otro proceso ya había actualizado main; se conservan sus jugadas"
+      - name: Verificar la página publicada
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: scripts/verificar_pagina.sh ${{ (steps.guardar.outputs.guardado == 'si' || inputs.republicar) && 'republicar' || '' }}
       - name: Aviso por Telegram
-        if: steps.pub.outputs.cambios == 'si'
+        if: steps.guardar.outputs.guardado == 'si'
         continue-on-error: true
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: if [ -f /tmp/resumen.json ]; then python3 -I scripts/aviso_telegram.py /tmp/resumen.json; fi
+      - name: Comprobar que no falta ningún sorteo
+        run: python3 -I scripts/comprobar.py --vigencia
+      - name: Abrir o cerrar el incidente
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ESTADO: ${{ job.status }}
+          CORRIDA: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          abierto=$(gh issue list --label incidente --state open --limit 1 --json number --jq '.[0].number // empty')
+          if [ "$ESTADO" = "success" ]; then
+            if [ -n "$abierto" ]; then gh issue close "$abierto" --comment "Resuelto: la corrida $CORRIDA salió bien."; fi
+          elif [ -z "$abierto" ]; then
+            gh label create incidente --color D93F0B --description "Falló la publicación del Loto" --force
+            gh issue create --label incidente --assignee "$GITHUB_REPOSITORY_OWNER" \
+              --title "Falló la publicación del Loto ($(TZ=America/Santo_Domingo date +%d/%m/%Y))" \
+              --body "Corrida con el error: $CORRIDA. Qué hacer: OPERACION.md, sección Incidentes. Se cierra solo cuando una corrida salga bien."
+          fi

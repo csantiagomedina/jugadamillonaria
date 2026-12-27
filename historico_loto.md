@@ -1,6 +1,6 @@
 # Histórico Loto Leidsa — base de datos de La Jugada Millonaria
 
-Este archivo lo actualiza la tarea programada "Loto Leidsa: validar sorteo + nuevas jugadas" después de cada sorteo. Formato fijo: no cambiar los encabezados de las tablas.
+Este archivo lo actualiza la tarea de GitHub «Publicar sorteo del Loto» después de cada sorteo. Formato fijo: no cambiar los encabezados de las tablas.
 
 ## Sorteos (más reciente arriba)
 
@@ -59,7 +59,7 @@ Este archivo lo actualiza la tarea programada "Loto Leidsa: validar sorteo + nue
 
 ## Notas
 
-- Premios: las guías de terceros (loteriasdominicanas.com.do, leidsa-loto.com, top10comoganar.com) dicen que el Loto paga desde 3 aciertos; el usuario leyó que desde 4. No confirmado en leidsa.com (no se deja leer). Se reportan los aciertos y se indica "premio" con ≥3 aciertos, señalando la duda.
+- Premios: Leidsa paga desde 3 aciertos, según su tabla «Pagos de premios» (portal consultado el 21/12/2026). No publica en su web los montos de 3, 4 y 5.
 - Promedio esperado al azar: 0.90 aciertos por jugada.
 - 25/11/2026: resultado confirmado solo en revistamercado.do; enloteria.com y yelu.do aún no lo tenían publicado al validar.
 - 28/11/2026: resultado confirmado solo en revistamercado.do (atardecer.com.do no apareció en la búsqueda al validar).
