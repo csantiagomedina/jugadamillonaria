@@ -1,0 +1,30 @@
+# Control de cambios: prueba la publicación y comprueba los datos en cada pull request y en cada cambio a main.
+name: Pruebas
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Pruebas de la publicación
+        run: python3 -m unittest discover tests
+      - name: Comprobar los datos
+        run: python3 -I scripts/comprobar.py
+      - name: Sintaxis de sw.js y de los JSON
+        run: |
+          node --check sw.js
+          for f in datos.json manifest.webmanifest data/*/*.json; do python3 -m json.tool "$f" > /dev/null; done
