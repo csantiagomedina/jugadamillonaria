@@ -6,6 +6,7 @@ Este archivo lo actualiza la tarea de GitHub «Publicar sorteo del Loto» despu�
 
 | Fecha | Día | Loto (6 números) | Más | Súper Más | Fuentes |
 |---|---|---|---|---|---|
+| 30/12/2026 | Mié | 08-16-22-25-31-34 | 03 | 13 | leidsa.com (sorteo 2124; leído por la tarea de GitHub) |
 | 26/12/2026 | Sáb | 05-18-19-28-33-36 | 01 | 12 | leidsa.com (sorteo 2123, página de resultados; coincide con la captura de Carlos) |
 | 23/12/2026 | Mié | 09-13-22-34-35-38 | 06 | 10 | leidsa.com (sorteo 2122, resultados y portada; única fuente al validar) |
 | 19/12/2026 | Sáb | 03-11-14-28-29-34 | 06 | 03 | leidsa.com (sorteo 2121; única fuente al validar) |
@@ -27,6 +28,8 @@ Este archivo lo actualiza la tarea de GitHub «Publicar sorteo del Loto» despu�
 
 | Sorteo | Jugada | Números | Más | Aciertos | Más acertada | Premio |
 |---|---|---|---|---|---|---|
+| 30/12/2026 | 1 Consecutivos | 10-11-16-23-25-32 | 06 | 2 (16, 25) | No | No |
+| 30/12/2026 | 2 Expansión | 06-08-13-21-33-39 | 12 | 1 (08) | No | No |
 | 26/12/2026 | 1 Consecutivos | 04-12-19-21-22-33 | 03 | 2 (19, 33) | No | No |
 | 26/12/2026 | 2 Expansión | 08-13-20-29-31-39 | 06 | 0 | No | No |
 | 23/12/2026 | 1 Consecutivos | 10-11-22-26-31-35 | 04 | 2 (22, 35) | No | No |
@@ -54,8 +57,8 @@ Este archivo lo actualiza la tarea de GitHub «Publicar sorteo del Loto» despu�
 
 | Sorteo | Jugada | Números | Más |
 |---|---|---|---|
-| 30/12/2026 | 1 Consecutivos | 10-11-16-23-25-32 | 06 |
-| 30/12/2026 | 2 Expansión | 06-08-13-21-33-39 | 12 |
+| 02/01/2027 | 1 Consecutivos | 08-09-20-26-35-40 | 03 |
+| 02/01/2027 | 2 Expansión | 07-15-19-21-32-34 | 12 |
 
 ## Notas
 
@@ -78,3 +81,5 @@ Este archivo lo actualiza la tarea de GitHub «Publicar sorteo del Loto» despu�
 - 23/12/2026: acumulado leído el 24/12 9:53 AM en la portada de leidsa.com: Loto subió de 25 a 27 millones, no hubo ganador del Loto.
 - 26/12/2026: resultado leído en leidsa.com (sorteo 2123): 05-18-19-28-33-36, Más 01, Súper Más 12. Publicado por la rutina de Claude: la tarea de GitHub aún no había corrido (26/12 10:00 PM).
 - 30/12/2026: semilla 223763026
+- 30/12/2026: resultado leído en leidsa.com (sorteo 2124) por la tarea de GitHub: 08-16-22-25-31-34, Más 03, Súper Más 13.
+- 02/01/2027: semilla 125731524

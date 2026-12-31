@@ -2,6 +2,22 @@
  "fuente": "Resultados oficiales de leidsa.com/results (Loto, Más y Súper Más); los más viejos, de la fuente anotada en cada sorteo.",
  "sorteos": [
   {
+   "f": "30/12/2026",
+   "d": "Mié",
+   "n": [
+    8,
+    16,
+    22,
+    25,
+    31,
+    34
+   ],
+   "m": 3,
+   "s": 13,
+   "nro": 2124,
+   "fuente": "leidsa.com"
+  },
+  {
    "f": "26/12/2026",
    "d": "Sáb",
    "n": [
